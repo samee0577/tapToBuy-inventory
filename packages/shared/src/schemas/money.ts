@@ -4,6 +4,8 @@ import { MONEY_SCALE, normalizeMoney } from '../money.js';
 
 const MONEY_INPUT_PATTERN = /^\d{1,10}(?:\.\d{1,2})?$/;
 
+const MAX_PRICE = '99999999.99';
+
 export const priceSchema = z
   .union([z.string(), z.number().finite()])
   .transform((value, ctx) => {
