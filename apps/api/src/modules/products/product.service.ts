@@ -130,6 +130,31 @@ export async function getProduct(
  * changing stock and is precisely the inconsistency the inventory ledger exists
  * to prevent.
  */
+/**
+ * A product code for an owner who did not type one: two letters from the
+ * category name and the next free number, e.g. "Jeans" -> JE-001. Codes are
+ * unique, so the number skips past any code already taken.
+ */
+async function suggestProductCode(categoryId: string): Promise<string> {
+  const category = await prisma.category.findUnique({
+    where: { id: categoryId },
+    select: { name: true },
+  });
+  const letters = (category?.name ?? 'Product').replace(/[^A-Za-z]/g, '').toUpperCase();
+  const prefix = (letters.slice(0, 2) || 'PR').padEnd(2, 'X');
+
+  const existing = await prisma.product.findMany({
+    where: { productCode: { startsWith: `${prefix}-` } },
+    select: { productCode: true },
+  });
+  const highest = existing.reduce((max, { productCode }) => {
+    const number = Number.parseInt(productCode.slice(prefix.length + 1), 10);
+    return Number.isFinite(number) && number > max ? number : max;
+  }, 0);
+
+  return `${prefix}-${String(highest + 1).padStart(3, '0')}`;
+}
+
 export async function createProduct(
   input: CreateProductInput,
   actorId: string,
@@ -142,11 +167,13 @@ export async function createProduct(
   // instead of a raw unique-violation.
   assertVariantsAreDistinct(input.variants);
 
+  const productCode = input.productCode ?? (await suggestProductCode(input.categoryId));
+
   const productId = await prisma.$transaction(async (tx) => {
     const product = await tx.product.create({
       data: {
         name: input.name,
-        productCode: input.productCode,
+        productCode,
         categoryId: input.categoryId,
         description: input.description ?? null,
         imageKey: input.imageKey ?? null,
@@ -200,7 +227,7 @@ export async function createProduct(
     if (isUniqueViolationOn(error, ['productCode'])) {
       throw conflict(
         ApiErrorCode.DUPLICATE_PRODUCT_CODE,
-        `Product code ${input.productCode} is already in use.`,
+        `Product code ${productCode} is already in use.`,
       );
     }
     if (isUniqueViolationOn(error, ['productId', 'size', 'color'])) {

@@ -24,6 +24,7 @@ export interface StockChangeRequest {
    * `quantity` positive for every movement type as the schema requires.
    */
   restatedStock?: number;
+  batchId?: string;
 }
 
 export interface StockChangeResult {
@@ -74,7 +75,7 @@ export async function applyStockChange(
   tx: Prisma.TransactionClient,
   request: StockChangeRequest,
 ): Promise<StockChangeResult> {
-  const { variantId, type, actorId, reason, note, restatedStock } = request;
+  const { variantId, type, actorId, reason, note, restatedStock, batchId } = request;
 
   const variant = await tx.productVariant.findUnique({
     where: { id: variantId },
@@ -162,6 +163,7 @@ export async function applyStockChange(
       unitProfit,
       ...(reason === undefined ? {} : { reason }),
       ...(note === undefined ? {} : { note }),
+      ...(batchId === undefined ? {} : { batchId }),
       performedById: actorId,
     },
     select: { id: true },

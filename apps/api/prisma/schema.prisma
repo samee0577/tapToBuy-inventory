@@ -154,6 +154,10 @@ model InventoryMovement {
   performedById String @map("performed_by_id") @db.Uuid
   performedBy   User   @relation(fields: [performedById], references: [id], onDelete: Restrict)
 
+  /// Shared by every movement saved together, such as the items of one sale or
+  /// one delivery. Null for movements recorded on their own.
+  batchId String? @map("batch_id") @db.Uuid
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   // The two dominant access patterns: one variant's timeline, and the global
@@ -162,6 +166,7 @@ model InventoryMovement {
   @@index([createdAt(sort: Desc)])
   @@index([performedById, createdAt(sort: Desc)])
   @@index([type, createdAt(sort: Desc)])
+  @@index([batchId])
   @@map("inventory_movements")
 }
 

@@ -21,6 +21,8 @@ export interface MovementBaseDto {
   reason: string | null;
   note: string | null;
   performedBy: AuditStampDto;
+  /** Shared by movements saved together (one multi-item sale, one delivery). */
+  batchId: string | null;
   createdAt: string;
 }
 
@@ -106,4 +108,11 @@ export interface InventorySummaryDto {
   costValue: string;
   retailValue: string;
   potentialProfit: string;
+}
+
+/** The result of saving several stock changes together. */
+export interface StockBatchResultDto {
+  batchId: string;
+  movements: MovementDto[];
+  variants: Array<{ id: string; stockQuantity: number; stockStatus: string }>;
 }

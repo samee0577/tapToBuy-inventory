@@ -117,11 +117,54 @@ export const listInventoryQuerySchema = paginationSchema.extend({
 
 export type ListInventoryQuery = z.infer<typeof listInventoryQuerySchema>;
 
-export const dashboardRangeSchema = z.enum(['7d', '30d', '90d']);
+export const dashboardRangeSchema = z.enum(['today', '7d', '30d', '90d']);
 export type DashboardRange = z.infer<typeof dashboardRangeSchema>;
 
 export const RANGE_TO_DAYS: Record<DashboardRange, number> = {
+  today: 1,
   '7d': 7,
   '30d': 30,
   '90d': 90,
 };
+
+/**
+ * Several stock changes saved together in one transaction: the items of one
+ * sale, one delivery, or one stock count. Either every item is saved or none is.
+ */
+export const stockBatchSchema = z
+  .object({
+    type: z.enum(['SALE', 'STOCK_IN', 'ADJUSTMENT']),
+    items: z
+      .array(
+        z.object({
+          variantId: uuidSchema,
+          quantity: quantitySchema.optional(),
+          newStock: z.number().int().min(0).max(MAX_STOCK_QUANTITY).optional(),
+        }),
+      )
+      .min(1, 'Add at least one item')
+      .max(60, 'At most 60 items can be saved together'),
+    reason: reasonSchema.optional(),
+    note: noteSchema,
+  })
+  .superRefine((value, ctx) => {
+    const seen = new Set<string>();
+    value.items.forEach((item, index) => {
+      if (seen.has(item.variantId)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['items', index], message: 'Each item can appear only once' });
+      }
+      seen.add(item.variantId);
+      const counted = value.type === 'ADJUSTMENT';
+      if (counted && item.newStock === undefined) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['items', index, 'newStock'], message: 'Enter the counted quantity' });
+      }
+      if (!counted && item.quantity === undefined) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['items', index, 'quantity'], message: 'Enter a quantity' });
+      }
+    });
+    if (value.type === 'ADJUSTMENT' && value.reason === undefined) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['reason'], message: 'A reason is required' });
+    }
+  });
+
+export type StockBatchInput = z.infer<typeof stockBatchSchema>;

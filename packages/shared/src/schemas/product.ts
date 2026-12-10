@@ -49,7 +49,8 @@ export type ProductImageInput = z.infer<typeof productImageSchema>;
 
 export const createProductSchema = z.object({
   name: productNameSchema,
-  productCode: productCodeSchema,
+  /** Left out, the server makes one from the category, e.g. TS-004. */
+  productCode: productCodeSchema.optional(),
   categoryId: uuidSchema,
   description: z.string().trim().max(500).optional(),
   imageKey: productImageSchema.shape.imageKey.optional(),

@@ -48,8 +48,16 @@ const TOP_VARIANTS_LIMIT = 5;
  * window rather than each computing its own.
  */
 function windowStart(range: DashboardRange, now: number): Date {
+  if (range === 'today') {
+    // Midnight in the shop's time zone (India, UTC+05:30), so "today" matches
+    // the shop's own day rather than the server's.
+    const shifted = now + SHOP_UTC_OFFSET_MS;
+    return new Date(shifted - (shifted % 86_400_000) - SHOP_UTC_OFFSET_MS);
+  }
   return new Date(now - RANGE_TO_DAYS[range] * 86_400_000);
 }
+
+const SHOP_UTC_OFFSET_MS = 330 * 60_000;
 
 async function countVariants(): Promise<DashboardCountDto> {
   const [totals, activeProducts, allProducts, lowStock, severeLow, outOfStock] =
@@ -205,15 +213,27 @@ export async function stockValue(): Promise<{ costMinor: number; retailMinor: nu
 async function realizedProfit(
   since: Date,
   now: Date,
-): Promise<Pick<DashboardFinancialsDto, 'unitsSold' | 'unitsReturned' | 'realizedProfit'>> {
+): Promise<
+  Pick<DashboardFinancialsDto, 'unitsSold' | 'unitsReturned' | 'realizedProfit' | 'salesRevenue'> & {
+    staffSales: DashboardAdminDto['staffSales'];
+  }
+> {
   const movements = await prisma.inventoryMovement.findMany({
     where: { type: { in: [...PROFIT_BEARING_MOVEMENT_TYPES] }, createdAt: { gte: since, lt: now } },
-    select: { type: true, quantity: true, unitProfit: true },
+    select: {
+      type: true,
+      quantity: true,
+      unitProfit: true,
+      sellingPriceSnapshot: true,
+      performedBy: { select: { id: true, name: true } },
+    },
   });
 
   let unitsSold = 0;
   let unitsReturned = 0;
   let profitMinor = 0;
+  let revenueMinor = 0;
+  const byStaff = new Map<string, { id: string; name: string; unitsSold: number; revenueMinor: number }>();
 
   for (const movement of movements) {
     if (movement.type === 'SALE') unitsSold += movement.quantity;
@@ -223,12 +243,31 @@ async function realizedProfit(
       const unitMinor = movement.unitProfit.mul(100).toDecimalPlaces(0).toNumber();
       profitMinor += unitMinor * movement.quantity * profitDirection(movement.type);
     }
+
+    if (movement.sellingPriceSnapshot !== null) {
+      const priceMinor = movement.sellingPriceSnapshot.mul(100).toDecimalPlaces(0).toNumber();
+      const takenMinor = priceMinor * movement.quantity * profitDirection(movement.type);
+      revenueMinor += takenMinor;
+
+      const person = byStaff.get(movement.performedBy.id) ?? {
+        ...movement.performedBy,
+        unitsSold: 0,
+        revenueMinor: 0,
+      };
+      if (movement.type === 'SALE') person.unitsSold += movement.quantity;
+      person.revenueMinor += takenMinor;
+      byStaff.set(person.id, person);
+    }
   }
 
   return {
     unitsSold,
     unitsReturned,
     realizedProfit: (profitMinor / 100).toFixed(2),
+    salesRevenue: (revenueMinor / 100).toFixed(2),
+    staffSales: [...byStaff.values()]
+      .sort((a, b) => b.revenueMinor - a.revenueMinor)
+      .map(({ revenueMinor: minor, ...person }) => ({ ...person, revenue: (minor / 100).toFixed(2) })),
   };
 }
 
@@ -348,9 +387,13 @@ export async function getDashboard(range: DashboardRange, role: UserRole): Promi
       costValue: (valued.costMinor / 100).toFixed(2),
       retailValue: (valued.retailMinor / 100).toFixed(2),
       potentialProfit: ((valued.retailMinor - valued.costMinor) / 100).toFixed(2),
-      ...realized,
+      unitsSold: realized.unitsSold,
+      unitsReturned: realized.unitsReturned,
+      realizedProfit: realized.realizedProfit,
+      salesRevenue: realized.salesRevenue,
     },
     topProfitableVariants: top,
+    staffSales: realized.staffSales,
   };
 }
 

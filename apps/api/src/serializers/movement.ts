@@ -36,6 +36,7 @@ export const MOVEMENT_SELECT = {
   unitProfit: true,
   reason: true,
   note: true,
+  batchId: true,
   createdAt: true,
   variant: {
     select: {
@@ -105,6 +106,7 @@ export function serializeMovement(movement: MovementRow, role: UserRole): Moveme
     reason: movement.reason,
     note: movement.note,
     performedBy: movement.performedBy,
+    batchId: movement.batchId,
     createdAt: movement.createdAt.toISOString(),
   };
 

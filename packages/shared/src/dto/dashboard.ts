@@ -21,6 +21,8 @@ export interface DashboardFinancialsDto {
   unitsReturned: number;
   /** Realized profit over the selected range: sales minus returns. */
   realizedProfit: string;
+  /** Money taken for sales in the window, minus refunds for returns. */
+  salesRevenue: string;
 }
 
 export interface ActivityActorDto {
@@ -86,7 +88,15 @@ export interface TopVariantDto {
   profit: string;
 }
 
+export interface StaffSalesDto {
+  id: string;
+  name: string;
+  unitsSold: number;
+  revenue: string;
+}
+
 export interface DashboardAdminDto extends DashboardBaseDto {
+  staffSales: StaffSalesDto[];
   financials: DashboardFinancialsDto;
   /** Present only for ADMIN; omitted entirely for STAFF. */
   topProfitableVariants: TopVariantDto[];
