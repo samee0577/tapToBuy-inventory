@@ -5,6 +5,7 @@ import { AppRoutes } from '@/app/routes';
 import { queryClient } from '@/lib/query-client';
 import { Toaster } from '@/components/ui/toast';
 import { AuthProvider } from '@/hooks/use-auth';
+import { BasketProvider } from '@/hooks/use-basket';
 
 /**
  * Provider stack, outermost first.
@@ -21,10 +22,12 @@ export function AppProviders() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-          <Toaster />
-        </BrowserRouter>
+        <BasketProvider>
+          <BrowserRouter>
+            <AppRoutes />
+            <Toaster />
+          </BrowserRouter>
+        </BasketProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

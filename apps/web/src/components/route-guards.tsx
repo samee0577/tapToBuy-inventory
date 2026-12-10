@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -67,7 +67,7 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
  * account rather than in the browser.
  */
 export function MustChangePasswordPrompt() {
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
 
   if (!user?.mustChangePassword) return null;
 
@@ -77,10 +77,10 @@ export function MustChangePasswordPrompt() {
       className="border-b border-warning/30 bg-warning/10 px-4 py-2 text-sm text-warning"
     >
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="font-medium">You are still using a temporary password.</span>
-        <span className="text-warning/80">
-          Change it from your account screen. {!isAdmin ? 'Ask an administrator for access.' : ''}
-        </span>
+        <span className="font-medium">You are using a temporary password.</span>
+        <Link to="/me" className="font-semibold underline">
+          Pick your own
+        </Link>
       </div>
     </div>
   );
