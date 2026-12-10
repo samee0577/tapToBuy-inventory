@@ -1,13 +1,39 @@
-import { QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
 import { ApiError } from './api-client';
+
+/**
+ * True when the server has ended this browser's session: the cookie expired or
+ * was cleared, or the account was deactivated. A wrong password (also a 401, with
+ * INVALID_CREDENTIALS) is deliberately not included.
+ */
+function isSessionEnded(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    ((error.status === 401 && error.code === 'UNAUTHORIZED') ||
+      (error.status === 403 && error.code === 'USER_INACTIVE'))
+  );
+}
+
+/**
+ * Drops the cached identity when any request finds the session gone, so the route
+ * guard sends the person to the sign-in form. Without this an expired session left
+ * every screen showing errors until the page was reloaded.
+ */
+function handleSessionEnded(error: unknown): void {
+  if (!isSessionEnded(error)) return;
+  if (queryClient.getQueryData(queryKeys.session) === null) return;
+  queryClient.setQueryData(queryKeys.session, null);
+}
 
 /**
  * Server state only. There is no Redux store: authentication lives in a react
  * context backed by a single /auth/me query, and everything else is fetched
  * state with cache keys derived from the request parameters.
  */
-export const queryClient = new QueryClient({
+export const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: handleSessionEnded }),
+  mutationCache: new MutationCache({ onError: handleSessionEnded }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,

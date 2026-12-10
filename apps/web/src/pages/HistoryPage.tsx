@@ -83,7 +83,8 @@ const SORT_OPTIONS = [
 
 export function HistoryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const list = useListState();
+  // Seeded from ?page= so a reload or a shared link opens the page the URL names.
+  const list = useListState(Number(searchParams.get('page')) || 1);
   const categories = useCategoryOptions();
   const [showDates, setShowDates] = useState(
     Boolean(searchParams.get('from')) || Boolean(searchParams.get('to')),
@@ -92,6 +93,8 @@ export function HistoryPage() {
   const query = {
     search: searchParams.get('search') ?? undefined,
     productId: searchParams.get('productId') ?? undefined,
+    // Set by the History link on a product's variant card.
+    variantId: searchParams.get('variantId') ?? undefined,
     categoryId: searchParams.get('categoryId') ?? undefined,
     type: (searchParams.get('type') as InventoryMovementType | null) ?? undefined,
     from: searchParams.get('from') ?? undefined,

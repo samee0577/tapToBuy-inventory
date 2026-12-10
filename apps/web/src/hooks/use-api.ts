@@ -52,8 +52,8 @@ export interface ListState {
   setPage: (page: number) => void;
 }
 
-export function useListState(): ListState {
-  const [page, setPage] = useState(1);
+export function useListState(initialPage = 1): ListState {
+  const [page, setPage] = useState(initialPage);
   return { page, setPage };
 }
 
@@ -161,6 +161,8 @@ export function useCreateProduct() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['products'] });
       void queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.filterOptions });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
 }
@@ -176,6 +178,9 @@ export function useUpdateProduct() {
       // product, and re-reading the whole page to confirm a rename is wasteful.
       queryClient.setQueryData(queryKeys.product(product.id), product);
       void queryClient.invalidateQueries({ queryKey: ['products'] });
+      // The stock list and dashboard show product names and active state too.
+      void queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
 }
@@ -190,8 +195,13 @@ export function useAddVariant() {
   return useMutation({
     mutationFn: ({ productId, ...input }: { productId: string } & Record<string, unknown>) =>
       apiRequest(`/products/${productId}/variants`, { method: 'POST', body: input }),
-    onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.product(variables.productId) });
+    onSuccess: () => {
+      // A new variant shows up on the product, the stock list, the filter options
+      // and the dashboard counts, so all of them are refreshed.
+      void queryClient.invalidateQueries({ queryKey: ['products'] });
+      void queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.filterOptions });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
 }
@@ -202,9 +212,12 @@ export function useUpdateVariant() {
   return useMutation({
     mutationFn: ({ id, ...input }: { id: string } & Record<string, unknown>) =>
       apiRequest(`/variants/${id}`, { method: 'PATCH', body: input }),
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       void queryClient.invalidateQueries({ queryKey: ['products'] });
       void queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      // Otherwise the price history table keeps showing the old prices.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.priceHistory(variables.id) });
     },
   });
 }
@@ -397,7 +410,7 @@ export function useChangePassword() {
 
 export function usePresignUpload() {
   return useMutation({
-    mutationFn: (input: { contentType: string; bytes: number }) =>
+    mutationFn: (input: { fileName: string; contentType: string; sizeBytes: number }) =>
       apiRequest<{
         uploadUrl: string;
         publicId: string;
@@ -437,6 +450,14 @@ export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.code === 'NETWORK_ERROR') {
       return 'Could not reach the server. Check your connection and try again.';
+    }
+    // A validation failure's own message is a generic "Request validation failed.";
+    // the field-level message in its details is the one a person can act on.
+    if (error.code === 'VALIDATION_ERROR') {
+      const issues = (error.details as { issues?: Array<{ message?: unknown }> } | undefined)
+        ?.issues;
+      const first = issues?.[0]?.message;
+      if (typeof first === 'string' && first.length > 0) return first;
     }
     return error.message;
   }
