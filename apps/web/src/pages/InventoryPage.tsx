@@ -67,7 +67,8 @@ const PAGE_SIZE = 20;
 export function InventoryPage() {
   const { isAdmin } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const list = useListState();
+  // Seeded from ?page= so a reload or a shared link opens the page the URL names.
+  const list = useListState(Number(searchParams.get('page')) || 1);
   const categories = useCategoryOptions();
 
   const [dialog, setDialog] = useState<{

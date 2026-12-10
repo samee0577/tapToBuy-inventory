@@ -290,10 +290,18 @@ function buildMovementWhere(query: ListMovementsQuery): Prisma.InventoryMovement
     ...(query.type === undefined ? {} : { type: query.type }),
     ...(query.variantId === undefined ? {} : { variantId: query.variantId }),
     ...(query.performedById === undefined ? {} : { performedById: query.performedById }),
-    ...(query.productId === undefined ? {} : { variant: { productId: query.productId } }),
-    ...(query.categoryId === undefined
+    // Combined into one relation filter: two spreads that each set `variant` would
+    // let the category filter silently overwrite the product filter.
+    ...(query.productId === undefined && query.categoryId === undefined
       ? {}
-      : { variant: { product: { categoryId: query.categoryId } } }),
+      : {
+          variant: {
+            ...(query.productId === undefined ? {} : { productId: query.productId }),
+            ...(query.categoryId === undefined
+              ? {}
+              : { product: { categoryId: query.categoryId } }),
+          },
+        }),
     ...(range.gte === undefined && range.lte === undefined
       ? {}
       : {
@@ -446,8 +454,8 @@ export async function getInventorySummary(): Promise<InventorySummaryDto> {
   let retailMinor = 0;
 
   for (const row of valued) {
-    costMinor += Number(row.buyingPrice.mul(row.stockQuantity).toFixed(2)) * 100;
-    retailMinor += Number(row.sellingPrice.mul(row.stockQuantity).toFixed(2)) * 100;
+    costMinor += row.buyingPrice.mul(row.stockQuantity).mul(100).toDecimalPlaces(0).toNumber();
+    retailMinor += row.sellingPrice.mul(row.stockQuantity).mul(100).toDecimalPlaces(0).toNumber();
   }
 
   const [lowStock, severeLowStock, outOfStock] = await Promise.all([

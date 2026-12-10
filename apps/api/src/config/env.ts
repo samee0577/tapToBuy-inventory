@@ -2,9 +2,11 @@ import './load-env.js';
 
 import { z } from 'zod';
 
+// "1"/"0" are accepted as well as "true"/"false": the .env.example comment and the
+// Vercel docs both describe TRUST_PROXY as 1, and refusing that crashed the boot.
 const booleanish = z
-  .enum(['true', 'false'])
-  .transform((value) => value === 'true');
+  .enum(['true', 'false', '1', '0'])
+  .transform((value) => value === 'true' || value === '1');
 
 const csv = z
   .string()

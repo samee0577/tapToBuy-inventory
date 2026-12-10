@@ -117,7 +117,7 @@ export async function getProduct(
 
   if (!product) throw notFound('Product');
 
-  return serializeProduct(product, role, { includeCreatedBy: true });
+  return serializeProduct(product, role, { includeCreatedBy: true, includeInactiveVariants: true });
 }
 
 /**
