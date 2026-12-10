@@ -17,10 +17,6 @@ export class AppError extends Error {
   }
 }
 
-export function badRequest(code: ApiErrorCode, message: string, details?: unknown): AppError {
-  return new AppError(code, message, 400, details);
-}
-
 export function unauthorized(
   code: ApiErrorCode = ApiErrorCode.UNAUTHORIZED,
   message = 'Authentication required.',
@@ -38,10 +34,6 @@ export function notFound(resource = 'Resource'): AppError {
 
 export function conflict(code: ApiErrorCode, message: string, details?: unknown): AppError {
   return new AppError(code, message, 409, details);
-}
-
-export function unprocessable(code: ApiErrorCode, message: string, details?: unknown): AppError {
-  return new AppError(code, message, 422, details);
 }
 
 export function insufficientStock(available: number, requested: number): AppError {

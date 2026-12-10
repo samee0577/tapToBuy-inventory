@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import type { ZodType, ZodTypeDef } from 'zod';
 
 import {
   adjustmentSchema,
@@ -20,45 +21,24 @@ function actor(req: Request) {
   return { id: user.id, name: user.name, role: user.role };
 }
 
-export const stockIn = asyncHandler(async (req: Request, res: Response) => {
-  const input = stockInSchema.parse(req.body);
+/**
+ * The four stock operations share one shape: validate the body, record the
+ * movement against the variant in the path as the signed-in user, answer 201.
+ */
+function stockOperation<Input>(
+  schema: ZodType<Input, ZodTypeDef, unknown>,
+  record: (variantId: string, input: Input, actor: inventoryService.Actor) => Promise<unknown>,
+) {
+  return asyncHandler(async (req: Request, res: Response) => {
+    const input = schema.parse(req.body);
+    sendData(res, await record(req.params.variantId ?? '', input, actor(req)), 201);
+  });
+}
 
-  sendData(
-    res,
-    await inventoryService.recordStockIn(req.params.variantId ?? '', input, actor(req)),
-    201,
-  );
-});
-
-export const sale = asyncHandler(async (req: Request, res: Response) => {
-  const input = saleSchema.parse(req.body);
-
-  sendData(
-    res,
-    await inventoryService.recordSale(req.params.variantId ?? '', input, actor(req)),
-    201,
-  );
-});
-
-export const returnStock = asyncHandler(async (req: Request, res: Response) => {
-  const input = returnSchema.parse(req.body);
-
-  sendData(
-    res,
-    await inventoryService.recordReturn(req.params.variantId ?? '', input, actor(req)),
-    201,
-  );
-});
-
-export const adjustment = asyncHandler(async (req: Request, res: Response) => {
-  const input = adjustmentSchema.parse(req.body);
-
-  sendData(
-    res,
-    await inventoryService.recordAdjustment(req.params.variantId ?? '', input, actor(req)),
-    201,
-  );
-});
+export const stockIn = stockOperation(stockInSchema, inventoryService.recordStockIn);
+export const sale = stockOperation(saleSchema, inventoryService.recordSale);
+export const returnStock = stockOperation(returnSchema, inventoryService.recordReturn);
+export const adjustment = stockOperation(adjustmentSchema, inventoryService.recordAdjustment);
 
 export const list = asyncHandler(async (req: Request, res: Response) => {
   const user = authUser(req);
@@ -85,11 +65,7 @@ export const variantHistory = asyncHandler(async (req: Request, res: Response) =
   // The variant comes from the path, so the scope filters are dropped rather than
   // honoured: a caller cannot widen this into a shop-wide history dump by putting
   // the wrong id in the query string.
-  const { variantId, productId, categoryId, performedById, ...query } = parsed;
-  void variantId;
-  void productId;
-  void categoryId;
-  void performedById;
+  const { variantId: _v, productId: _p, categoryId: _c, performedById: _u, ...query } = parsed;
 
   sendData(
     res,

@@ -5,7 +5,7 @@ import * as controller from './category.controller.js';
 
 export const categoryRouter: Router = Router();
 
-// Categories are manageable by both Admin and Staff (§9): the taxonomy is cheap
+// Categories are manageable by both Admin and Staff: the taxonomy is cheap
 // to maintain and does not carry financial data.
 categoryRouter.use(requireAuth);
 

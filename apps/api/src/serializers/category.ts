@@ -29,13 +29,3 @@ export function serializeCategory(category: CategoryRow): CategoryDto {
     updatedAt: category.updatedAt.toISOString(),
   };
 }
-
-/** The minimum a filter dropdown needs; avoids shipping counts to every option. */
-export interface CategoryOptionDto {
-  id: string;
-  name: string;
-}
-
-export function serializeCategoryOption(category: CategoryOptionDto): CategoryOptionDto {
-  return { id: category.id, name: category.name };
-}

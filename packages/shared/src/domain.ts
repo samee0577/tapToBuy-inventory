@@ -5,8 +5,6 @@ export const UserRole = {
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 
-export const USER_ROLES: readonly UserRole[] = [UserRole.ADMIN, UserRole.STAFF];
-
 export function isAdmin(role: UserRole): boolean {
   return role === UserRole.ADMIN;
 }
@@ -19,13 +17,6 @@ export const InventoryMovementType = {
 } as const;
 
 export type InventoryMovementType = (typeof InventoryMovementType)[keyof typeof InventoryMovementType];
-
-export const INVENTORY_MOVEMENT_TYPES: readonly InventoryMovementType[] = [
-  InventoryMovementType.STOCK_IN,
-  InventoryMovementType.SALE,
-  InventoryMovementType.RETURN,
-  InventoryMovementType.ADJUSTMENT,
-];
 
 /**
  * Movement types that reduce stock on hand. Held as data rather than branching

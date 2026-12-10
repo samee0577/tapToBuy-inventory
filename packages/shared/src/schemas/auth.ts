@@ -33,8 +33,8 @@ export const loginSchema = z.object({
 export type LoginInput = z.infer<typeof loginSchema>;
 
 /**
- * Kept for API compatibility with §29. Disabled unless REGISTRATION_ENABLED is
- * true, and never grants ADMIN (§28: only an Admin manages users).
+ * Kept for API compatibility. Disabled unless REGISTRATION_ENABLED is
+ * true, and never grants ADMIN.
  */
 export const registerSchema = z.object({
   name: nameSchema,

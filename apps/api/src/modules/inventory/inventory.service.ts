@@ -1,5 +1,6 @@
 import {
   InventoryMovementType,
+  LOW_STOCK_SEVERE_MAX_UNITS,
   paginate,
   stockStatusToRange,
   toDateRange,
@@ -19,6 +20,7 @@ import type { Prisma } from '@prisma/client';
 import { notFound } from '../../lib/errors.js';
 import { logger } from '../../lib/logger.js';
 import { prisma } from '../../lib/prisma.js';
+import { stockValue } from '../dashboard/dashboard.service.js';
 import { applyStockChange, type StockChangeRequest } from '../../lib/stock-change.js';
 import {
   INVENTORY_ROW_SELECT,
@@ -42,7 +44,7 @@ import {
  * drift from the movement type it produces.
  */
 
-interface Actor {
+export interface Actor {
   id: string;
   name: string;
   role: UserRole;
@@ -428,34 +430,21 @@ export async function listInventoryFacets(): Promise<InventoryFacetsDto> {
  * millions — and is bounded further by the single index on (isActive, stockQuantity).
  */
 export async function getInventorySummary(): Promise<InventorySummaryDto> {
-  const [counts, valued] = await Promise.all([
+  const [counts, { costMinor, retailMinor }] = await Promise.all([
     prisma.productVariant.aggregate({
       where: { isActive: true },
       _count: { _all: true },
       _sum: { stockQuantity: true },
     }),
-    prisma.productVariant.findMany({
-      where: { isActive: true },
-      select: { stockQuantity: true, buyingPrice: true, sellingPrice: true },
-    }),
+    stockValue(),
   ]);
-
-  // Minor units, so the accumulation is integer arithmetic. Money never touches a
-  // float on the way to a reported total.
-  let costMinor = 0;
-  let retailMinor = 0;
-
-  for (const row of valued) {
-    costMinor += Number(row.buyingPrice.mul(row.stockQuantity).toFixed(2)) * 100;
-    retailMinor += Number(row.sellingPrice.mul(row.stockQuantity).toFixed(2)) * 100;
-  }
 
   const [lowStock, severeLowStock, outOfStock] = await Promise.all([
     prisma.productVariant.count({
       where: { isActive: true, stockQuantity: stockStatusToRange('LOW_STOCK') },
     }),
     prisma.productVariant.count({
-      where: { isActive: true, stockQuantity: { gt: 0, lte: 2 } },
+      where: { isActive: true, stockQuantity: { gt: 0, lte: LOW_STOCK_SEVERE_MAX_UNITS } },
     }),
     prisma.productVariant.count({
       where: { isActive: true, stockQuantity: { lte: 0 } },

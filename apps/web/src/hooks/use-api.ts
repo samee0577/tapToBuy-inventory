@@ -1,8 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
-  LOW_STOCK_MAX_UNITS,
   type AdjustmentInput,
   type CategoryDto,
   type CreateProductInput,
@@ -23,7 +22,6 @@ import {
   type SaleInput,
   type StockInInput,
   type StockOperationResultDto,
-  type StockStatus,
   type UpdateProductInput,
   type UserDto,
 } from '@inventory/shared';
@@ -42,7 +40,7 @@ import { queryKeys } from '@/lib/query-client';
  */
 
 /**
- * The page state a list screen shares: which page, and a way to force a re-read.
+ * The page state a list screen shares.
  *
  * The page is kept here rather than in the caller's filter object on purpose. It is
  * the one part of the query that is navigation state rather than a choice the user
@@ -52,23 +50,11 @@ import { queryKeys } from '@/lib/query-client';
 export interface ListState {
   page: number;
   setPage: (page: number) => void;
-  /**
-   * Part of the cache key, so bumping it genuinely re-runs the query rather than
-   * being ignored as an unchanged one.
-   */
-  refreshToken: number;
-  refresh: () => void;
 }
 
 export function useListState(): ListState {
   const [page, setPage] = useState(1);
-  const [refreshToken, setRefreshToken] = useState(0);
-
-  const refresh = useCallback(() => {
-    setRefreshToken((value) => value + 1);
-  }, []);
-
-  return { page, setPage, refreshToken, refresh };
+  return { page, setPage };
 }
 
 /**
@@ -147,7 +133,7 @@ export function useUpdateCategory() {
 
 export function useProducts(query: FiltersOf<ListProductsQuery>, list: ListState) {
   return useQuery({
-    queryKey: queryKeys.products(keyOf({ ...query, page: list.page, refresh: list.refreshToken })),
+    queryKey: queryKeys.products(keyOf({ ...query, page: list.page })),
     queryFn: () =>
       apiRequest<Paginated<ProductDetailDto>>('/products', {
         query: { ...query, page: list.page } as unknown as Record<string, QueryValue>,
@@ -249,7 +235,7 @@ export function usePriceHistory(
 
 export function useInventory(query: FiltersOf<ListInventoryQuery>, list: ListState) {
   return useQuery({
-    queryKey: queryKeys.variants(keyOf({ ...query, page: list.page, refresh: list.refreshToken })),
+    queryKey: queryKeys.variants(keyOf({ ...query, page: list.page })),
     queryFn: () =>
       apiRequest<Paginated<InventoryRowDto>>('/inventory', {
         query: { ...query, page: list.page } as unknown as Record<string, QueryValue>,
@@ -270,7 +256,7 @@ export function useInventoryFacets() {
 
 export function useMovements(query: FiltersOf<ListMovementsQuery>, list: ListState) {
   return useQuery({
-    queryKey: queryKeys.movements(keyOf({ ...query, page: list.page, refresh: list.refreshToken })),
+    queryKey: queryKeys.movements(keyOf({ ...query, page: list.page })),
     queryFn: () =>
       apiRequest<Paginated<MovementDto>>('/inventory/movements', {
         query: { ...query, page: list.page } as unknown as Record<string, QueryValue>,
@@ -282,59 +268,35 @@ export function useMovements(query: FiltersOf<ListMovementsQuery>, list: ListSta
 /**
  * The four stock operations, as one hook.
  *
- * They share invalidation and error shape, and the caller is always choosing between
- * exactly these four. Splitting them into four hooks would repeat the same three
- * lines of cache invalidation four times, which is precisely how one of them ends
- * up invalidating a different set and quietly serving stale stock.
+ * They share one mutation builder, so all four invalidate exactly the same caches
+ * and none of them can quietly serve stale stock.
  */
 export function useStockOperations() {
+  return {
+    stockIn: useStockMutation<StockInInput>('stock-in'),
+    sale: useStockMutation<SaleInput>('sales'),
+    returned: useStockMutation<ReturnInput>('returns'),
+    adjust: useStockMutation<AdjustmentInput>('adjustments'),
+  };
+}
+
+function useStockMutation<Input>(path: string) {
   const queryClient = useQueryClient();
 
-  const invalidate = () => {
-    // The variant's stock, the inventory list, its history, and every dashboard
-    // counter all move when stock does. All four, always.
-    void queryClient.invalidateQueries({ queryKey: ['inventory'] });
-    void queryClient.invalidateQueries({ queryKey: ['products'] });
-    void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-  };
-
-  const stockIn = useMutation({
-    mutationFn: ({ variantId, ...input }: { variantId: string } & StockInInput) =>
-      apiRequest<StockOperationResultDto>(`/inventory/variants/${variantId}/stock-in`, {
+  return useMutation({
+    mutationFn: ({ variantId, ...input }: { variantId: string } & Input) =>
+      apiRequest<StockOperationResultDto>(`/inventory/variants/${variantId}/${path}`, {
         method: 'POST',
         body: input,
       }),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      // The variant's stock, the inventory list, its history, and every dashboard
+      // counter all move when stock does. All of them, always.
+      void queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      void queryClient.invalidateQueries({ queryKey: ['products'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
   });
-
-  const sale = useMutation({
-    mutationFn: ({ variantId, ...input }: { variantId: string } & SaleInput) =>
-      apiRequest<StockOperationResultDto>(`/inventory/variants/${variantId}/sales`, {
-        method: 'POST',
-        body: input,
-      }),
-    onSuccess: invalidate,
-  });
-
-  const returned = useMutation({
-    mutationFn: ({ variantId, ...input }: { variantId: string } & ReturnInput) =>
-      apiRequest<StockOperationResultDto>(`/inventory/variants/${variantId}/returns`, {
-        method: 'POST',
-        body: input,
-      }),
-    onSuccess: invalidate,
-  });
-
-  const adjust = useMutation({
-    mutationFn: ({ variantId, ...input }: { variantId: string } & AdjustmentInput) =>
-      apiRequest<StockOperationResultDto>(`/inventory/variants/${variantId}/adjustments`, {
-        method: 'POST',
-        body: input,
-      }),
-    onSuccess: invalidate,
-  });
-
-  return { stockIn, sale, returned, adjust };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -357,7 +319,7 @@ export function useDashboard(range: DashboardRange) {
 
 export function useUsers(query: FiltersOf<ListUsersQuery>, list: ListState) {
   return useQuery({
-    queryKey: queryKeys.users(keyOf({ ...query, page: list.page, refresh: list.refreshToken })),
+    queryKey: queryKeys.users(keyOf({ ...query, page: list.page })),
     queryFn: () =>
       apiRequest<Paginated<UserDto>>('/users', {
         query: { ...query, page: list.page } as unknown as Record<string, QueryValue>,
@@ -463,11 +425,6 @@ export function useCompleteUpload() {
 /* Shared helpers used by more than one screen                                 */
 /* -------------------------------------------------------------------------- */
 
-/** True while any of the given mutations is in flight, for disabling a form. */
-export function useIsPending(...mutations: Array<{ isPending: boolean }>): boolean {
-  return mutations.some((mutation) => mutation.isPending);
-}
-
 /**
  * Turns a thrown mutation error into something worth showing a person.
  *
@@ -486,13 +443,6 @@ export function errorMessage(error: unknown): string {
 
   if (error instanceof Error) return error.message;
   return 'Something went wrong. Please try again.';
-}
-
-/** The stock status a badge should show, derived rather than trusted from a filter. */
-export function statusLabel(status: StockStatus): string {
-  if (status === 'OUT_OF_STOCK') return 'Out of stock';
-  if (status === 'LOW_STOCK') return `Low · ≤${LOW_STOCK_MAX_UNITS}`;
-  return 'In stock';
 }
 
 /**

@@ -21,13 +21,6 @@ const ADMIN_UPLOAD_ENDPOINT = (cloudName: string) =>
  */
 const UNSIGNED_PARAMS = new Set(['file', 'api_key', 'resource_type', 'cloud_name', 'signature']);
 
-export interface UploadSignatureParams {
-  timestamp: number;
-  folder: string;
-  public_id: string;
-  allowed_formats: string;
-}
-
 /**
  * Builds the upload signature.
  *

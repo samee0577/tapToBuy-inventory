@@ -49,8 +49,6 @@ export type ApiResponse<T> = ApiSuccessBody<T> | ApiErrorBody;
 
 export const uuidSchema = z.string().uuid('Must be a valid identifier');
 
-export const idParamSchema = z.object({ id: uuidSchema });
-
 export const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
   pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
@@ -75,12 +73,6 @@ export function paginate<T>(items: T[], total: number, input: PaginationInput): 
     totalPages: Math.max(1, Math.ceil(total / input.pageSize)),
   };
 }
-
-/** `?includeInactive=true` opt-in used by admin-facing screens. */
-export const activeFilterSchema = z
-  .enum(['all', 'active', 'inactive'])
-  .default('active')
-  .transform((value) => value === 'all' ? undefined : value === 'active');
 
 export const searchTermSchema = z
   .string()

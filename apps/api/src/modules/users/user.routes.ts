@@ -9,7 +9,7 @@ import * as controller from './user.controller.js';
 export const userRouter: Router = Router();
 
 /**
- * Every route in this module is administrator-only (§7, §28). The guard is on
+ * Every route in this module is administrator-only. The guard is on
  * the router rather than repeated per route so a new endpoint cannot be added
  * without inheriting the restriction.
  */

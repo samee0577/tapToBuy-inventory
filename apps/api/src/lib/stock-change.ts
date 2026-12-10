@@ -13,7 +13,7 @@ import { AppError, insufficientStock, notFound } from './errors.js';
 export interface StockChangeRequest {
   variantId: string;
   type: InventoryMovementType;
-  /** Always a positive magnitude (§16 Rule 2). Direction comes from the type. */
+  /** Always a positive magnitude. Direction comes from the type. */
   quantity: number;
   actorId: string;
   reason?: string;

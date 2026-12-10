@@ -35,7 +35,7 @@ variantRouter.post(
 variantRouter.patch('/variants/:id', requireAuth, controller.update);
 
 /**
- * Price history exposes buying prices, so it is Admin-only (§7, §27).
+ * Price history exposes buying prices, so it is Admin-only.
  * Mounted under the product because a variant id alone is not meaningful to a
  * caller without its product.
  */

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 /**
  * The one place a stock level is rendered as a colour.
  *
- * A stock status is a domain concept with defined thresholds (§17), and the
+ * A stock status is a domain concept with defined thresholds, and the
  * thresholds and the colours live in the same place — a `LOW_STOCK` badge and the
  * `?stockStatus=LOW_STOCK` filter must never be able to disagree about what "low"
  * means. The server sends the derived status rather than a count, so this component

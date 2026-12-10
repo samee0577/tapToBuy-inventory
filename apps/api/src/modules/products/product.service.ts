@@ -26,7 +26,7 @@ import { assertCategoryIsUsable } from '../categories/category.service.js';
  *
  * Search spans the product's own fields, its category name, and its variants'
  * size and colour — so typing "black" or "XL" finds the product without the user
- * having to open a filter (§20). Every clause is server-side; the browser never
+ * having to open a filter. Every clause is server-side; the browser never
  * receives the full catalogue to filter locally.
  */
 function buildWhere(query: ListProductsQuery) {

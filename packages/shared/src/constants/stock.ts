@@ -1,5 +1,5 @@
 /**
- * Stock status thresholds are deliberately NOT configurable per variant (§17).
+ * Stock status thresholds are deliberately NOT configurable per variant.
  * They live here as documented application constants so that changing the
  * policy is a single, reviewable edit rather than a schema migration.
  */
@@ -21,14 +21,6 @@ export function deriveStockStatus(quantity: number): StockStatus {
   if (quantity <= 0) return StockStatus.OUT_OF_STOCK;
   if (quantity <= LOW_STOCK_MAX_UNITS) return StockStatus.LOW_STOCK;
   return StockStatus.IN_STOCK;
-}
-
-export function isLowStock(quantity: number): boolean {
-  return quantity > 0 && quantity <= LOW_STOCK_MAX_UNITS;
-}
-
-export function isSevereLowStock(quantity: number): boolean {
-  return quantity > 0 && quantity <= LOW_STOCK_SEVERE_MAX_UNITS;
 }
 
 /**

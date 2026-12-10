@@ -13,7 +13,7 @@ const reasonSchema = z
   .max(200, 'Reason must be at most 200 characters');
 
 /**
- * §16 Rule 2: movement quantity is always a positive integer magnitude. The
+ * Movement quantity is always a positive integer magnitude. The
  * direction of an ADJUSTMENT is therefore derived from newStock - previousStock
  * rather than stored as a signed number, which keeps the invariant uniform
  * across all four movement types.

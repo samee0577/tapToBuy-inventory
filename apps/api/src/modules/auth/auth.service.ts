@@ -69,9 +69,9 @@ export async function login(input: LoginInput): Promise<AuthResult> {
 }
 
 /**
- * Kept for API compatibility with §29. Closed by default: with public
- * registration enabled, anyone who found the URL could mint themselves an
- * account, and §28 reserves user management for administrators.
+ * Kept for API compatibility. Closed by default: with public registration
+ * enabled, anyone who found the URL could mint themselves an account, and user
+ * management is reserved for administrators.
  *
  * Note that this can only ever create a STAFF account. An ADMIN can promote
  * someone afterwards from the user management screen.
