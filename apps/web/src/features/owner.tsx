@@ -497,7 +497,7 @@ function PersonSheet({
               disabled={isMe || update.isPending}
               onClick={() => change({ role: 'STAFF' })}
               label="Staff"
-              hint="Sell and receive"
+              hint="Sell and restock"
             />
             <Option
               className="flex-1"
@@ -603,7 +603,7 @@ function AddStaffSheet({ onClose }: { onClose: () => void }) {
               selected={role === 'STAFF'}
               onClick={() => setRole('STAFF')}
               label="Staff"
-              hint="Sell and receive"
+              hint="Sell and restock"
             />
             <Option
               className="flex-1"

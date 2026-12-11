@@ -391,7 +391,7 @@ export function ProductPage() {
             className="flex-1"
             onClick={() => navigate(`/products/${data.id}/receive`)}
           >
-            Receive
+            Restock
           </BigButton>
           <BigButton variant="outline" className="flex-1" onClick={() => setMore(true)}>
             More
@@ -431,7 +431,7 @@ export function ProductPage() {
           <MoreItem
             icon={History}
             title="History"
-            sub="Every sale and delivery of this item"
+            sub="Every sale and restock of this item"
             onClick={() => navigate(`/activity?product=${data.id}`)}
           />
           {isAdmin ? (
