@@ -151,7 +151,9 @@ export function ProductFormPage() {
         ...(productCode.trim() ? { productCode: productCode.trim() } : {}),
         ...(categoryId ? { categoryId } : {}),
         description: description.trim() || null,
-        ...(image ? { imageKey: image.imageKey, imageUrl: image.imageUrl } : {}),
+        // Always sent, so removing the photo clears it instead of keeping the old one.
+        imageKey: image?.imageKey ?? null,
+        imageUrl: image?.imageUrl ?? null,
       });
       navigate(`/products/${product.id}`, { replace: true });
     } catch (error) {
@@ -480,8 +482,9 @@ function ImageField({
       // Ask the API for a signature first. The size, type and destination are all
       // fixed by the ticket it returns, so the browser cannot widen any of them.
       const ticket = await presign.mutateAsync({
+        fileName: file.name,
         contentType: file.type,
-        bytes: file.size,
+        sizeBytes: file.size,
       });
 
       const body = new FormData();

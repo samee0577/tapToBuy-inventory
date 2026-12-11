@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { UserRole } from '@inventory/shared';
 
 import { requireAuth, requireRole } from '../../middleware/auth.js';
-import { authRateLimiter } from '../../middleware/rateLimit.js';
+import { adminActionRateLimiter } from '../../middleware/rateLimit.js';
 import * as controller from './product.controller.js';
 
 export const productRouter: Router = Router();
@@ -15,7 +15,7 @@ productRouter.use(requireAuth);
  * prices — so it is created by whoever owns pricing, and Staff work from what
  * already exists.
  */
-productRouter.post('/', requireRole(UserRole.ADMIN), authRateLimiter, controller.create);
+productRouter.post('/', requireRole(UserRole.ADMIN), adminActionRateLimiter, controller.create);
 
 productRouter.get('/', controller.list);
 productRouter.get('/:id', controller.detail);

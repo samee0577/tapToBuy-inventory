@@ -53,12 +53,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOutMutation = useMutation({
     mutationFn: () => apiRequest<{ loggedOut: boolean }>('/auth/logout', { method: 'POST' }),
-    onSettled: async () => {
+    onSettled: () => {
       // Cleared either way. If the network is down the cookie survives on the
       // server, but leaving a stale identity on screen would be a worse lie than
       // dropping the user back to the login form.
       queryClient.setQueryData(queryKeys.session, null);
-      await queryClient.invalidateQueries();
+      // Everything else is removed, not just invalidated: on a shared counter
+      // device the next person to sign in must not be shown the previous user's
+      // cached screens (an admin's buying prices, say) while fresh data loads.
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== queryKeys.session[0],
+      });
     },
   });
 
@@ -111,6 +116,11 @@ export function useSignIn() {
     mutationFn: (input: { email: string; password: string }) =>
       apiRequest<SessionResponse>('/auth/login', { method: 'POST', body: input }),
     onSuccess: (data) => {
+      // Anything cached from an earlier session (one that expired rather than being
+      // signed out) belongs to whoever used it, so it is dropped first.
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== queryKeys.session[0],
+      });
       // Seeded directly rather than refetched: the response already carries the
       // user, and a refetch would flash the signed-out UI in the moment between
       // the cookie being set and the next request going out.

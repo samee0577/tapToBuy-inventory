@@ -1,6 +1,9 @@
 import { UserRole } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { sessionEnv } from '../../src/config/env.js';
+import { SESSION_COOKIE_NAME } from '../../src/config/session.js';
+import { signJwt } from '../../src/lib/jwt.js';
 import { prisma } from '../../src/lib/prisma.js';
 import {
   TEST_PASSWORD,
@@ -252,3 +255,39 @@ describe('Google OAuth endpoints', () => {
 function uniqueMissingEmail(): string {
   return `absent-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
 }
+
+describe('session renewal', () => {
+  it('re-issues the session cookie once less than half its lifetime is left', async () => {
+    const user = await makeUser({ role: UserRole.STAFF });
+    // Same audience and claims as a real session, but only a minute left to run.
+    const nearlyExpired = await signJwt(
+      'inventory-web',
+      { sub: user.id, role: user.role, name: 'Test User' },
+      60,
+    );
+
+    const response = await api()
+      .get('/api/auth/me')
+      .set('Cookie', `${SESSION_COOKIE_NAME}=${nearlyExpired}`)
+      .expect(200);
+
+    const renewed = expectSessionCookie(response);
+    expect(renewed).not.toBe(`${SESSION_COOKIE_NAME}=${nearlyExpired}`);
+  });
+
+  it('leaves a fresh session cookie alone', async () => {
+    const user = await makeUser({ role: UserRole.STAFF });
+    const fresh = await signJwt(
+      'inventory-web',
+      { sub: user.id, role: user.role, name: 'Test User' },
+      sessionEnv().SESSION_TTL_SECONDS,
+    );
+
+    const response = await api()
+      .get('/api/auth/me')
+      .set('Cookie', `${SESSION_COOKIE_NAME}=${fresh}`)
+      .expect(200);
+
+    expectNoSessionCookie(response);
+  });
+});

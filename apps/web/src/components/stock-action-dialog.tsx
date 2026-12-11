@@ -184,7 +184,36 @@ export function StockActionDialog({
 
     if (wouldGoNegative) {
       setLocalError(
-        `Only ${formatQuantity(currentStock)} in stock. A sale cannot take stock below zero.`,
+        isAdjustment
+          ? 'Stock cannot go below zero.'
+          : `Only ${formatQuantity(currentStock)} in stock. A sale cannot take stock below zero.`,
+      );
+      return;
+    }
+
+    // Checked here so the person gets a message about the field they got wrong,
+    // rather than the server's generic validation failure.
+    if (!isAdjustment && parsed < 1) {
+      setLocalError('Enter at least 1 unit.');
+      return;
+    }
+
+    if (isAdjustment && mode === 'delta' && parsed === 0) {
+      setLocalError('Enter a change other than 0.');
+      return;
+    }
+
+    if (isAdjustment && projected === currentStock) {
+      setLocalError('That matches the recorded stock, so there is nothing to adjust.');
+      return;
+    }
+
+    const trimmedReason = reason.trim();
+    if ((config.reasonRequired || trimmedReason.length > 0) && trimmedReason.length < 2) {
+      setLocalError(
+        config.reasonRequired
+          ? 'Give a reason for the adjustment (at least 2 characters).'
+          : 'A reason needs at least 2 characters, or leave it empty.',
       );
       return;
     }
@@ -196,8 +225,8 @@ export function StockActionDialog({
         {
           variantId,
           ...(mode === 'newStock'
-            ? { newStock: projected, reason }
-            : { delta: parsed, reason }),
+            ? { newStock: projected, reason: trimmedReason }
+            : { delta: parsed, reason: trimmedReason }),
           ...(note.trim() ? { note: note.trim() } : {}),
         },
         {

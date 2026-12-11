@@ -292,10 +292,18 @@ function buildMovementWhere(query: ListMovementsQuery): Prisma.InventoryMovement
     ...(query.type === undefined ? {} : { type: query.type }),
     ...(query.variantId === undefined ? {} : { variantId: query.variantId }),
     ...(query.performedById === undefined ? {} : { performedById: query.performedById }),
-    ...(query.productId === undefined ? {} : { variant: { productId: query.productId } }),
-    ...(query.categoryId === undefined
+    // Combined into one relation filter: two spreads that each set `variant` would
+    // let the category filter silently overwrite the product filter.
+    ...(query.productId === undefined && query.categoryId === undefined
       ? {}
-      : { variant: { product: { categoryId: query.categoryId } } }),
+      : {
+          variant: {
+            ...(query.productId === undefined ? {} : { productId: query.productId }),
+            ...(query.categoryId === undefined
+              ? {}
+              : { product: { categoryId: query.categoryId } }),
+          },
+        }),
     ...(range.gte === undefined && range.lte === undefined
       ? {}
       : {

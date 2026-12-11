@@ -28,7 +28,8 @@ export const PRODUCT_LIST_SELECT = {
   updatedAt: true,
   category: { select: { id: true, name: true } },
   createdBy: { select: { id: true, name: true, role: true } },
-  variants: { select: VARIANT_SELECT },
+  // Ordered so the variant cards keep their place after an edit.
+  variants: { select: VARIANT_SELECT, orderBy: { createdAt: 'asc' } },
 } as const;
 
 export type ProductListRow = Prisma.ProductGetPayload<{ select: typeof PRODUCT_LIST_SELECT }>;
@@ -60,9 +61,12 @@ export interface SerializedProduct {
 export function serializeProduct(
   product: ProductListRow,
   role: UserRole,
-  options?: { includeCreatedBy?: boolean },
+  options?: { includeCreatedBy?: boolean; includeInactiveVariants?: boolean },
 ): SerializedProduct {
   const activeVariants = product.variants.filter((variant) => variant.isActive);
+  // The detail screen lists inactive variants too, so a deactivated one can be
+  // reactivated and its remaining stock sold. Totals still count active ones only.
+  const listedVariants = options?.includeInactiveVariants ? product.variants : activeVariants;
   const totalStock = activeVariants.reduce((sum, variant) => sum + variant.stockQuantity, 0);
 
   return {
@@ -80,7 +84,7 @@ export function serializeProduct(
     stockStatus: deriveStockStatus(totalStock),
     createdAt: product.createdAt.toISOString(),
     updatedAt: product.updatedAt.toISOString(),
-    variants: activeVariants.map((variant) => serializeVariant(variant, role)),
+    variants: listedVariants.map((variant) => serializeVariant(variant, role)),
     ...(options?.includeCreatedBy && isAdmin(role)
       ? { createdBy: product.createdBy }
       : {}),

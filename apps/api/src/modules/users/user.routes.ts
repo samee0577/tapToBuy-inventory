@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { UserRole } from '@inventory/shared';
 
 import { requireAuth, requireRole } from '../../middleware/auth.js';
-import { authRateLimiter } from '../../middleware/rateLimit.js';
+import { adminActionRateLimiter } from '../../middleware/rateLimit.js';
 import * as controller from './user.controller.js';
 
 export const userRouter: Router = Router();
@@ -16,9 +16,9 @@ export const userRouter: Router = Router();
 userRouter.use(requireAuth, requireRole(UserRole.ADMIN));
 
 userRouter.get('/', controller.list);
-userRouter.post('/', authRateLimiter, controller.create);
+userRouter.post('/', adminActionRateLimiter, controller.create);
 userRouter.patch('/:id', controller.update);
-userRouter.post('/:id/reset-password', authRateLimiter, controller.resetPassword);
+userRouter.post('/:id/reset-password', adminActionRateLimiter, controller.resetPassword);
 
 // Deliberately no DELETE. Users are deactivated, never deleted: an inventory
 // movement references the user who performed it and those rows are append-only,
