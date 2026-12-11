@@ -47,8 +47,11 @@ inventoryRouter.get('/', controller.list);
 /** Distinct sizes and colours, so the filter drawer needs no second request. */
 inventoryRouter.get('/facets', controller.facets);
 
-/** Headline counts and stock value for the dashboard header. */
-inventoryRouter.get('/summary', controller.summary);
+/**
+ * Headline counts and stock value. Admin-only: cost value and potential profit
+ * are financial figures, which a Staff client is never sent (see the dashboard).
+ */
+inventoryRouter.get('/summary', requireRole(UserRole.ADMIN), controller.summary);
 
 /** The complete movement history across every variant. */
 inventoryRouter.get('/movements', controller.history);

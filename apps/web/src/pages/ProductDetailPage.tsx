@@ -63,6 +63,7 @@ export function ProductDetailPage() {
 
   const [stockAction, setStockAction] = useState<{ action: StockAction; variantId: string } | null>(null);
   const [priceFor, setPriceFor] = useState<string | undefined>(undefined);
+  const [tab, setTab] = useState<'stock' | 'prices'>('stock');
   const [addOpen, setAddOpen] = useState(false);
   const [deactivateFor, setDeactivateFor] = useState<string | null>(null);
 
@@ -169,7 +170,7 @@ export function ProductDetailPage() {
         </Alert>
       ) : null}
 
-      <Tabs defaultValue="stock">
+      <Tabs value={tab} onValueChange={(value) => setTab(value === 'prices' ? 'prices' : 'stock')}>
         <TabsList>
           <TabsTrigger value="stock">Stock</TabsTrigger>
           {isAdmin ? <TabsTrigger value="prices">Prices</TabsTrigger> : null}
@@ -200,6 +201,11 @@ export function ProductDetailPage() {
                         <div className="min-w-0">
                           <p className="text-sm font-medium">
                             {variant.size} / {variant.color}
+                            {variant.isActive ? null : (
+                              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                                Inactive
+                              </span>
+                            )}
                           </p>
                           <p className="tabular text-xs text-muted-foreground">
                             Sells at {money(variant.sellingPrice)}
@@ -231,7 +237,12 @@ export function ProductDetailPage() {
                           <Button
                             size="xs"
                             variant="ghost"
-                            onClick={() => setPriceFor(variant.id)}
+                            onClick={() => {
+                              // Opens the Prices tab on this variant; setting the id
+                              // alone changed nothing the person could see.
+                              setPriceFor(variant.id);
+                              setTab('prices');
+                            }}
                           >
                             Edit prices
                           </Button>
@@ -251,7 +262,11 @@ export function ProductDetailPage() {
                             size="xs"
                             variant="ghost"
                             className="text-destructive"
-                            onClick={() => setDeactivateFor(variant.id)}
+                            onClick={() => {
+                              // Shared with the price form, so its last error is cleared.
+                              updateVariant.reset();
+                              setDeactivateFor(variant.id);
+                            }}
                           >
                             <Trash2 aria-hidden data-icon="inline-start" />
                             {variant.isActive ? 'Deactivate' : 'Reactivate'}
@@ -269,8 +284,9 @@ export function ProductDetailPage() {
         {isAdmin ? (
           <TabsContent value="prices">
             <PricePanel
+              key={priceFor ?? data.variants[0]?.id}
               productId={data.id}
-              variantId={priceFor ?? data.variants[0]?.id}
+              variant={data.variants.find((variant) => variant.id === priceFor) ?? data.variants[0]}
               mutation={updateVariant}
             />
           </TabsContent>
@@ -320,18 +336,19 @@ export function ProductDetailPage() {
 
 function PricePanel({
   productId,
-  variantId,
+  variant,
   mutation,
 }: {
   productId: string;
-  variantId: string | undefined;
+  variant: { id: string; size: string; color: string; sellingPrice: string } | undefined;
   mutation: ReturnType<typeof useUpdateVariant>;
 }) {
+  const variantId = variant?.id;
   const history = usePriceHistory(productId, variantId, variantId !== undefined);
   const [sellingPrice, setSellingPrice] = useState('');
   const [buyingPrice, setBuyingPrice] = useState('');
 
-  if (!variantId) {
+  if (!variant || !variantId) {
     return <p className="text-sm text-muted-foreground">Add a variant first.</p>;
   }
 
@@ -339,7 +356,9 @@ function PricePanel({
     <div className="space-y-4">
       <Card size="sm">
         <CardHeader>
-          <CardTitle>Change prices</CardTitle>
+          <CardTitle>
+            Change prices · {variant.size} / {variant.color}
+          </CardTitle>
           <CardDescription>
             A change is recorded in the price history, with your name against it.
           </CardDescription>
@@ -349,13 +368,22 @@ function PricePanel({
             className="space-y-3"
             onSubmit={(event) => {
               event.preventDefault();
-              mutation.mutate({
-                id: variantId,
-                ...(sellingPrice.trim() ? { sellingPrice: sellingPrice.trim() } : {}),
-                ...(buyingPrice.trim() ? { buyingPrice: buyingPrice.trim() } : {}),
-              });
-              setSellingPrice('');
-              setBuyingPrice('');
+              mutation.mutate(
+                {
+                  id: variantId,
+                  // The API asks for the selling price alongside any buying price
+                  // change, so the current one is sent when only cost was edited.
+                  sellingPrice: sellingPrice.trim() || variant.sellingPrice,
+                  ...(buyingPrice.trim() ? { buyingPrice: buyingPrice.trim() } : {}),
+                },
+                {
+                  // Cleared only once saved, so a rejected price is not lost.
+                  onSuccess: () => {
+                    setSellingPrice('');
+                    setBuyingPrice('');
+                  },
+                },
+              );
             }}
           >
             <div className="grid gap-3 sm:grid-cols-2">
@@ -485,17 +513,23 @@ function AddVariantDialog({
   const [sellingPrice, setSellingPrice] = useState('');
   const [initialStock, setInitialStock] = useState('0');
 
+  // One close path for the X, Escape, Cancel and a successful save, so the form
+  // and any earlier error never carry over to the next time it opens.
+  function close() {
+    setSize('');
+    setColor('');
+    setBuyingPrice('');
+    setSellingPrice('');
+    setInitialStock('0');
+    mutation.reset();
+    onOpenChange(false);
+  }
+
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (next) return;
-        setSize('');
-        setColor('');
-        setBuyingPrice('');
-        setSellingPrice('');
-        setInitialStock('0');
-        onOpenChange(false);
+        if (!next) close();
       }}
     >
       <DialogContent>
@@ -515,20 +549,11 @@ function AddVariantDialog({
                 productId,
                 size: size.trim(),
                 color: color.trim(),
-                buyingPrice: buyingPrice.trim(),
+                buyingPrice: buyingPrice.trim() || '0.00',
                 sellingPrice: sellingPrice.trim(),
                 initialStock: Number(initialStock) || 0,
               },
-              {
-                onSuccess: () => {
-                  setSize('');
-                  setColor('');
-                  setBuyingPrice('');
-                  setSellingPrice('');
-                  setInitialStock('0');
-                  onOpenChange(false);
-                },
-              },
+              { onSuccess: close },
             );
           }}
         >
@@ -593,7 +618,7 @@ function AddVariantDialog({
           ) : null}
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={close}>
               Cancel
             </Button>
             <Button

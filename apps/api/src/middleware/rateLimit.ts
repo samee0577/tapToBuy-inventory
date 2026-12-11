@@ -46,6 +46,17 @@ export const authRateLimiter = buildLimiter({
 });
 
 /** Applied to /auth/me, which is cheap but should not be hammered. */
+/**
+ * Same limits as authRateLimiter but its own counter. Sharing one limiter meant a
+ * few failed admin actions (a duplicate email, say) used up the login budget for
+ * everyone behind the shop's IP address.
+ */
+export const adminActionRateLimiter = buildLimiter({
+  windowMs,
+  limit,
+  skipSuccessfulRequests: true,
+});
+
 export const authReadRateLimiter = buildLimiter({
   windowMs: 60_000,
   limit: 120,

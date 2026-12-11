@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -43,7 +43,9 @@ export function LoginPage() {
   // Where to land after signing in: the page the guard interrupted, so a user who
   // deep-linked into the stock screen is not thrown back to the dashboard.
   const from = (location.state as { from?: string } | null)?.from ?? '/';
-  const oauthError = searchParams.get('error');
+  // Captured once: the effect below strips ?error= from the URL, and reading it
+  // live made the message disappear the moment it was shown.
+  const [oauthError] = useState(() => searchParams.get('error'));
 
   const {
     register,
@@ -63,8 +65,8 @@ export function LoginPage() {
    * password. Clearing it keeps the message attached to the event that produced it.
    */
   useEffect(() => {
-    if (oauthError) setSearchParams({}, { replace: true });
-  }, [oauthError, setSearchParams]);
+    if (searchParams.has('error')) setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   // A signed-in user has no business here. Reached by a hard refresh or by a stale
   // back button rather than by the guard, which redirects before this renders.
@@ -81,7 +83,7 @@ export function LoginPage() {
         <p className="text-sm text-muted-foreground">Sign in to continue</p>
       </header>
 
-      {oauthError ? (
+      {oauthError && signIn.isIdle ? (
         <Alert variant="destructive">
           <TriangleAlert aria-hidden />
           <AlertDescription>
@@ -107,8 +109,12 @@ export function LoginPage() {
           <form
             noValidate
             onSubmit={handleSubmit(async (values) => {
-              await signIn.mutateAsync(values);
-              navigate(from, { replace: true });
+              try {
+                await signIn.mutateAsync(values);
+                navigate(from, { replace: true });
+              } catch {
+                // Shown by the alert above, from signIn.error.
+              }
             })}
           >
             <FieldGroup>

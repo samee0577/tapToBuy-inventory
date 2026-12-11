@@ -2,10 +2,14 @@ import type { NextFunction, Request, RequestHandler, Response } from 'express';
 
 import { ApiErrorCode, type SessionUserDto, type UserRole } from '@inventory/shared';
 
-import { SESSION_COOKIE_NAME, clearSessionCookie } from '../config/session.js';
+import { SESSION_COOKIE_NAME, clearSessionCookie, setSessionCookie } from '../config/session.js';
 import { AppError, forbidden, unauthorized } from '../lib/errors.js';
 import { prisma } from '../lib/prisma.js';
-import { verifySessionToken } from '../lib/session-token.js';
+import {
+  shouldRenewSession,
+  signSessionToken,
+  verifySessionToken,
+} from '../lib/session-token.js';
 import { REQUEST_AUTH_SELECT } from '../serializers/user.js';
 import { logger } from '../lib/logger.js';
 
@@ -64,6 +68,15 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
         ),
       );
       return;
+    }
+
+    // Sliding expiry: without this the cookie was never re-issued, so everyone was
+    // signed out SESSION_TTL_SECONDS after logging in, however active they were.
+    if (shouldRenewSession(claims, Math.floor(Date.now() / 1000))) {
+      setSessionCookie(
+        res,
+        await signSessionToken({ userId: user.id, role: user.role, name: user.name }),
+      );
     }
 
     req.auth = user;

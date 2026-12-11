@@ -33,7 +33,7 @@ export const priceSchema = z
   .transform((value, ctx) => {
     const raw = typeof value === 'number' ? value.toFixed(MONEY_SCALE) : value.trim();
 
-    if (!MONEY_INPUT_PATTERN.test(raw) || Number(raw) > 99_999_999) {
+    if (!MONEY_INPUT_PATTERN.test(raw) || Number(raw) > Number(MAX_PRICE)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: 'Price must be between 0.00 and 99,999,999.99 with at most 2 decimal places',

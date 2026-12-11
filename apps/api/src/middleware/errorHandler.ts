@@ -5,6 +5,7 @@ import { ApiErrorCode } from '@inventory/shared';
 
 import { isProduction } from '../config/env.js';
 import { isAppError } from '../lib/errors.js';
+import { isPrismaKnownError } from '../lib/prisma-errors.js';
 import { sendError } from '../lib/http.js';
 import { logger } from '../lib/logger.js';
 
@@ -49,6 +50,14 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
     sendError(res, ApiErrorCode.VALIDATION_ERROR, 'Request validation failed.', 400, {
       issues: flattenZodIssues(error),
     });
+    return;
+  }
+
+  // P2023: an id in the URL that is not a valid UUID. P2025: the row an update
+  // targeted does not exist. Both mean "no such record", not a server fault.
+  if (isPrismaKnownError(error) && (error.code === 'P2023' || error.code === 'P2025')) {
+    log.warn({ code: error.code }, 'Record not found');
+    sendError(res, ApiErrorCode.NOT_FOUND, 'Not found.', 404);
     return;
   }
 

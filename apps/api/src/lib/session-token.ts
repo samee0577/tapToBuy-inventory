@@ -13,6 +13,11 @@ export interface SessionClaims {
   name: string;
 }
 
+export interface VerifiedSession extends SessionClaims {
+  /** Seconds since the epoch, from the token's `exp` claim. */
+  expiresAt: number;
+}
+
 /**
  * The session is a stateless signed token rather than a row in a sessions table.
  * That is what lets the API run on serverless with no shared memory and no sticky
@@ -33,16 +38,27 @@ export async function signSessionToken(claims: SessionClaims): Promise<string> {
   );
 }
 
-export async function verifySessionToken(token: string): Promise<SessionClaims | null> {
+export async function verifySessionToken(token: string): Promise<VerifiedSession | null> {
   const payload = await verifyJwt(token, SESSION_AUDIENCE);
   if (payload === null) return null;
 
-  const { sub, role, name } = payload;
+  const { sub, role, name, exp } = payload;
   if (typeof sub !== 'string' || sub.length === 0) return null;
   if (role !== 'ADMIN' && role !== 'STAFF') return null;
   if (typeof name !== 'string') return null;
+  if (typeof exp !== 'number') return null;
 
-  return { userId: sub, role, name };
+  return { userId: sub, role, name, expiresAt: exp };
+}
+
+/**
+ * True once less than half of the session's lifetime is left. requireAuth then
+ * issues a fresh token, so someone who keeps using the app stays signed in while
+ * an idle session still expires after SESSION_TTL_SECONDS.
+ */
+export function shouldRenewSession(session: VerifiedSession, nowSeconds: number): boolean {
+  const { SESSION_TTL_SECONDS } = sessionEnv();
+  return session.expiresAt - nowSeconds < SESSION_TTL_SECONDS / 2;
 }
 
 /**

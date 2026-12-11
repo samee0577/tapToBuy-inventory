@@ -1068,3 +1068,82 @@ describe('the ledger reconciles with on-hand stock across a long sequence', () =
     expect(running).toBe(32);
   });
 });
+describe('history filters combined', () => {
+  it('applies a product filter and a category filter together, not one over the other', async () => {
+    const first = await makeVariant({ initialStock: 3 });
+    const second = await makeVariant({ initialStock: 3 });
+
+    // The first product is not in the second category, so nothing matches both.
+    const mismatched = await api()
+      .get('/api/inventory/movements')
+      .query({ productId: first.productId, categoryId: second.categoryId, pageSize: 100 })
+      .set(await authCookie(admin))
+      .expect(200);
+    expect(mismatched.body.data.items).toHaveLength(0);
+
+    const matched = await api()
+      .get('/api/inventory/movements')
+      .query({ productId: first.productId, categoryId: first.categoryId, pageSize: 100 })
+      .set(await authCookie(admin))
+      .expect(200);
+    expect(matched.body.data.items).toHaveLength(1);
+    expect(matched.body.data.items[0].productId).toBe(first.productId);
+  });
+});
+
+describe('GET /api/inventory/summary access', () => {
+  it('is forbidden for STAFF, since it reports cost value and profit', async () => {
+    const response = await api()
+      .get('/api/inventory/summary')
+      .set(await authCookie(staff))
+      .expect(403);
+
+    expect(response.body.error.code).toBe(ApiErrorCode.FORBIDDEN);
+  });
+});
+
+describe('malformed ids', () => {
+  it('answers 404, not 500, for a variant id that is not a UUID', async () => {
+    const response = await api()
+      .post('/api/inventory/variants/not-a-uuid/sales')
+      .set(await authCookie(staff))
+      .send({ quantity: 1 })
+      .expect(404);
+
+    expect(response.body.error.code).toBe(ApiErrorCode.NOT_FOUND);
+  });
+
+  it('answers 404, not 500, for a product id that is not a UUID', async () => {
+    const response = await api()
+      .get('/api/products/not-a-uuid')
+      .set(await authCookie(staff))
+      .expect(404);
+
+    expect(response.body.error.code).toBe(ApiErrorCode.NOT_FOUND);
+  });
+});
+
+describe('product detail and inactive variants', () => {
+  it('still lists a deactivated variant on the product, so it can be reactivated', async () => {
+    const fixture = await makeVariant({ initialStock: 2 });
+
+    await api()
+      .patch(`/api/variants/${fixture.variantId}`)
+      .set(await authCookie(admin))
+      .send({ isActive: false })
+      .expect(200);
+
+    const response = await api()
+      .get(`/api/products/${fixture.productId}`)
+      .set(await authCookie(admin))
+      .expect(200);
+
+    const variant = response.body.data.variants.find(
+      (row: { id: string }) => row.id === fixture.variantId,
+    );
+    expect(variant).toMatchObject({ id: fixture.variantId, isActive: false });
+    // Totals keep describing active stock only.
+    expect(response.body.data.variantCount).toBe(0);
+    expect(response.body.data.totalStock).toBe(0);
+  });
+});
