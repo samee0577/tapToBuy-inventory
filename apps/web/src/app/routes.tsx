@@ -3,7 +3,7 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 
 import { AppShell } from '@/components/app-shell';
 import { RequireAdmin, RequireAuth, ScrollToTop } from '@/components/route-guards';
-import { LoginPage, MePage, NotFoundPage } from '@/features/account';
+import { AppearancePage, LoginPage, MePage, NotFoundPage } from '@/features/account';
 import { ActivityPage } from '@/features/activity';
 import { CategoriesPage, HomePage, MorePage, StaffPage } from '@/features/owner';
 import { EditProductPage, NewProductPage, PricesPage } from '@/features/product-forms';
@@ -109,6 +109,14 @@ export function AppRoutes() {
             element={
               <OwnerOnly>
                 <StaffPage />
+              </OwnerOnly>
+            }
+          />
+          <Route
+            path="/more/appearance"
+            element={
+              <OwnerOnly>
+                <AppearancePage />
               </OwnerOnly>
             }
           />

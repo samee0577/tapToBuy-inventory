@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, FolderOpen, KeyRound, Plus, Users } from 'lucide-react';
+import { ChevronRight, FolderOpen, KeyRound, Plus, SunMoon, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import {
@@ -229,10 +229,16 @@ export function MorePage() {
         sub="Who can sign in, and reset passwords"
       />
       <MoreLink
+        to="/more/appearance"
+        icon={SunMoon}
+        title="Appearance"
+        sub="Light, dark, or follow your phone"
+      />
+      <MoreLink
         to="/me"
         icon={KeyRound}
         title="My account"
-        sub={user ? `${user.name} · password, theme, sign out` : ''}
+        sub={user ? `${user.name} · change password, sign out` : ''}
       />
     </Screen>
   );
