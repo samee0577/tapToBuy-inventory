@@ -6,6 +6,7 @@ import { multiplyMoney, type ProductDetailDto, type StockBatchResultDto } from '
 
 import {
   BigButton,
+  BottomSheet,
   Card,
   DoneScreen,
   Empty,
@@ -133,6 +134,7 @@ export function SaleReviewPage() {
   const navigate = useNavigate();
   const save = useStockBatch();
   const [note, setNote] = useState('');
+  const [cancelling, setCancelling] = useState(false);
   const [done, setDone] = useState<{
     items: BasketItem[];
     total: string;
@@ -262,7 +264,37 @@ export function SaleReviewPage() {
             <BigButton variant="outline" onClick={() => navigate('/sell')}>
               Add another item
             </BigButton>
+            <BigButton
+              variant="danger"
+              disabled={save.isPending}
+              onClick={() => setCancelling(true)}
+            >
+              Cancel sale
+            </BigButton>
           </div>
+          <BottomSheet
+            open={cancelling}
+            onOpenChange={setCancelling}
+            title="Cancel this sale?"
+            description={`${basket.count === 1 ? 'The item' : `All ${plural(basket.count, 'item')}`} will be removed. Nothing is saved and stock does not change.`}
+          >
+            <div className="mt-5 space-y-2.5">
+              <BigButton
+                variant="danger"
+                onClick={() => {
+                  basket.clear();
+                  setNote('');
+                  setCancelling(false);
+                  navigate('/sell');
+                }}
+              >
+                Yes, cancel sale
+              </BigButton>
+              <BigButton variant="outline" onClick={() => setCancelling(false)}>
+                Keep this sale
+              </BigButton>
+            </div>
+          </BottomSheet>
         </>
       )}
     </Screen>
