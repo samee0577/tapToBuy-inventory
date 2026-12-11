@@ -20,6 +20,8 @@ import {
   type ProductDetailDto,
   type ReturnInput,
   type SaleInput,
+  type StockBatchInput,
+  type StockBatchResultDto,
   type StockInInput,
   type StockOperationResultDto,
   type UpdateProductInput,
@@ -64,7 +66,7 @@ export function useListState(initialPage = 1): ListState {
  * does not accept is a compile error rather than a string the server silently
  * ignores.
  */
-type FiltersOf<T> = Omit<T, 'page'>;
+type FiltersOf<T> = Partial<Omit<T, 'page'>>;
 
 /**
  * Turns a params object into a stable cache key.
@@ -305,6 +307,21 @@ function useStockMutation<Input>(path: string) {
     onSuccess: () => {
       // The variant's stock, the inventory list, its history, and every dashboard
       // counter all move when stock does. All of them, always.
+      void queryClient.invalidateQueries({ queryKey: ['inventory'] });
+      void queryClient.invalidateQueries({ queryKey: ['products'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+}
+
+/** Several items saved together: a multi-item sale, a delivery, or a stock count. */
+export function useStockBatch() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: StockBatchInput) =>
+      apiRequest<StockBatchResultDto>('/inventory/batch', { method: 'POST', body: input }),
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['inventory'] });
       void queryClient.invalidateQueries({ queryKey: ['products'] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard'] });

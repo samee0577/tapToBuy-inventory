@@ -15,7 +15,12 @@ const LOCALE = 'en-IN';
 /** A rupee amount, e.g. ₹1,234.50. */
 export function money(value: string | null | undefined): string {
   if (value === null || value === undefined) return '—';
-  return formatMoney(value, CURRENCY, LOCALE);
+  // Profit and takings can be negative (a day with more refunds than sales). The
+  // shared parser only takes magnitudes, so the sign is handled here.
+  const negative = value.trim().startsWith('-');
+  if (negative) return `−${money(value.trim().slice(1))}`;
+  // Whole rupees read faster at the counter: ₹399, not ₹399.00.
+  return formatMoney(value, CURRENCY, LOCALE).replace(/\.00$/, '');
 }
 
 /** A unit count, grouped for the locale. */
@@ -110,4 +115,36 @@ export function initials(name: string | null | undefined): string {
 
   const letters = parts.slice(0, 2).map((part) => part.charAt(0).toUpperCase());
   return letters.join('') || '?';
+}
+
+/** Midnight today on this device, as an ISO string the API accepts. */
+export function startOfToday(): string {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+}
+
+export function daysAgoIso(days: number): string {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - days).toISOString();
+}
+
+const timeFormatter = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit' });
+
+export function timeOnly(value: string): string {
+  return timeFormatter.format(new Date(value));
+}
+
+/** "Today", "Yesterday" or a date, for grouping Activity by day. */
+export function dayLabel(value: string): string {
+  const date = new Date(value);
+  const today = new Date();
+  const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  if (key(date) === key(today)) return 'Today';
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  if (key(date) === key(yesterday)) return 'Yesterday';
+  return dateOnly(value);
+}
+
+export function plural(count: number, one: string, many = `${one}s`): string {
+  return `${count} ${count === 1 ? one : many}`;
 }

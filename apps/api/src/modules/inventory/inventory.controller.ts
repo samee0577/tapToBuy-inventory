@@ -7,10 +7,13 @@ import {
   listMovementsQuerySchema,
   returnSchema,
   saleSchema,
+  stockBatchSchema,
   stockInSchema,
+  UserRole,
 } from '@inventory/shared';
 
 import { asyncHandler } from '../../lib/asyncHandler.js';
+import { forbidden } from '../../lib/errors.js';
 import { sendData } from '../../lib/http.js';
 import { authUser } from '../../middleware/auth.js';
 import * as inventoryService from './inventory.service.js';
@@ -39,6 +42,16 @@ export const stockIn = stockOperation(stockInSchema, inventoryService.recordStoc
 export const sale = stockOperation(saleSchema, inventoryService.recordSale);
 export const returnStock = stockOperation(returnSchema, inventoryService.recordReturn);
 export const adjustment = stockOperation(adjustmentSchema, inventoryService.recordAdjustment);
+
+/** Counting stock restates it, so it stays with the owner, as single adjustments do. */
+export const batch = asyncHandler(async (req: Request, res: Response) => {
+  const input = stockBatchSchema.parse(req.body);
+  const who = actor(req);
+  if (input.type === 'ADJUSTMENT' && who.role !== UserRole.ADMIN) {
+    throw forbidden();
+  }
+  sendData(res, await inventoryService.recordBatch(input, who), 201);
+});
 
 export const list = asyncHandler(async (req: Request, res: Response) => {
   const user = authUser(req);

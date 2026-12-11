@@ -12,9 +12,13 @@ import {
   type ReturnInput,
   type SaleInput,
   type StockInInput,
+  type StockBatchInput,
+  type StockBatchResultDto,
   type StockOperationResultDto,
   type UserRole,
 } from '@inventory/shared';
+import { randomUUID } from 'node:crypto';
+
 import type { Prisma } from '@prisma/client';
 
 import { notFound } from '../../lib/errors.js';
@@ -209,6 +213,57 @@ export async function recordAdjustment(
     },
     actor,
   );
+}
+
+/**
+ * Several stock changes saved as one: the items of a sale, a delivery of several
+ * sizes, or a stock count. One transaction, so a sale of three items either
+ * saves all three or none, and one batch id so Activity can show them together.
+ */
+export async function recordBatch(input: StockBatchInput, actor: Actor): Promise<StockBatchResultDto> {
+  const batchId = randomUUID();
+  const type = InventoryMovementType[input.type];
+
+  const result = await prisma.$transaction(async (tx) => {
+    const changes = [];
+    for (const item of input.items) {
+      changes.push(
+        await applyStockChange(tx, {
+          variantId: item.variantId,
+          actorId: actor.id,
+          type,
+          quantity: item.quantity ?? 1,
+          batchId,
+          ...(type === InventoryMovementType.ADJUSTMENT ? { restatedStock: item.newStock } : {}),
+          ...(input.reason === undefined ? {} : { reason: input.reason }),
+          ...(input.note === undefined ? {} : { note: input.note }),
+        }),
+      );
+    }
+
+    const movements = await tx.inventoryMovement.findMany({
+      where: { batchId },
+      select: MOVEMENT_SELECT,
+      orderBy: { createdAt: 'asc' },
+    });
+
+    return { changes, movements };
+  });
+
+  logger.info(
+    { actorId: actor.id, role: actor.role, type, batchId, items: input.items.length },
+    'stock batch recorded',
+  );
+
+  return {
+    batchId,
+    movements: result.movements.map((movement) => serializeMovement(movement, actor.role)),
+    variants: result.changes.map((change) => ({
+      id: change.variantId,
+      stockQuantity: change.newStock,
+      stockStatus: change.stockStatus,
+    })),
+  };
 }
 
 /**

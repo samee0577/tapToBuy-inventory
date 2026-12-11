@@ -37,6 +37,9 @@ inventoryRouter.post(
   controller.adjustment,
 );
 
+/** Several items at once: a multi-item sale, a delivery, or a stock count. */
+inventoryRouter.post('/batch', controller.batch);
+
 /**
  * The stock screen. Open to STAFF because knowing what is on the shelf is not
  * privileged; the buying price is absent from a Staff row at the serialiser, so

@@ -1,37 +1,37 @@
-import { Outlet, Route, Routes } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 
 import { AppShell } from '@/components/app-shell';
 import { RequireAdmin, RequireAuth, ScrollToTop } from '@/components/route-guards';
-import { AccountPage } from '@/pages/AccountPage';
-import { CategoriesPage } from '@/pages/CategoriesPage';
-import { DashboardPage } from '@/pages/DashboardPage';
-import { HistoryPage } from '@/pages/HistoryPage';
-import { InventoryPage } from '@/pages/InventoryPage';
-import { LoginPage } from '@/pages/LoginPage';
-import { NotFoundPage } from '@/pages/NotFoundPage';
-import { ProductDetailPage } from '@/pages/ProductDetailPage';
-import { ProductFormPage } from '@/pages/ProductFormPage';
-import { ProductsPage } from '@/pages/ProductsPage';
-import { UsersPage } from '@/pages/UsersPage';
+import { LoginPage, MePage, NotFoundPage } from '@/features/account';
+import { ActivityPage } from '@/features/activity';
+import { CategoriesPage, HomePage, MorePage, StaffPage } from '@/features/owner';
+import { EditProductPage, NewProductPage, PricesPage } from '@/features/product-forms';
+import { ProductPage, ProductsPage } from '@/features/products';
+import { SaleReviewPage, SellPage } from '@/features/sell';
+import { CountPage, ReceivePage } from '@/features/stock-actions';
+import { useAuth } from '@/hooks/use-auth';
 
 /**
  * The route table.
  *
- * Two groups rather than a flat list with guards repeated on every entry:
+ * `/login` sits outside the signed-in layout because the Google callback lands
+ * there. Everything else goes through one pathless route that supplies the guard
+ * and the shell, so a new screen cannot forget either.
  *
- *  - `/login` sits outside the authenticated layout, because a signed-in user has no
- *    business in the sign-in form — and because the API redirects the browser back
- *    here after a Google failure, so the path has to render whatever state the
- *    session happens to be in.
- *  - Everything else goes through one pathless route that supplies the guard and the
- *    shell. A new screen therefore cannot be added without inheriting both, and the
- *    shell's navigation and sign-out are impossible to forget on a page.
- *
- * The guard is presentation, not control. The `requireRole` middleware on the
- * server is what actually refuses an administrator-only request, and it is the only
- * thing that can be trusted — a user who edits this bundle to reveal `/users` still
- * gets a 403 on every call.
+ * Owner-only routes are wrapped in `RequireAdmin`. That is presentation only: the
+ * server refuses the same requests from staff whatever this bundle does.
  */
+function OwnerOnly({ children }: { children: ReactNode }) {
+  return <RequireAdmin>{children}</RequireAdmin>;
+}
+
+/** The owner lands on Home; staff land on Sell, which is their whole job. */
+function Landing() {
+  const { isAdmin } = useAuth();
+  return isAdmin ? <HomePage /> : <Navigate to="/sell" replace />;
+}
+
 export function AppRoutes() {
   return (
     <>
@@ -49,23 +49,70 @@ export function AppRoutes() {
             </RequireAuth>
           }
         >
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/inventory" element={<InventoryPage />} />
-          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/" element={<Landing />} />
+          <Route path="/sell" element={<SellPage />} />
+          <Route path="/sell/review" element={<SaleReviewPage />} />
           <Route path="/products" element={<ProductsPage />} />
-          <Route path="/products/new" element={<ProductFormPage />} />
-          <Route path="/products/:id" element={<ProductDetailPage />} />
-          <Route path="/products/:id/edit" element={<ProductFormPage />} />
-          <Route path="/categories" element={<CategoriesPage />} />
           <Route
-            path="/users"
+            path="/products/new"
             element={
-              <RequireAdmin>
-                <UsersPage />
-              </RequireAdmin>
+              <OwnerOnly>
+                <NewProductPage />
+              </OwnerOnly>
             }
           />
-          <Route path="/account" element={<AccountPage />} />
+          <Route path="/products/:id" element={<ProductPage />} />
+          <Route path="/products/:id/receive" element={<ReceivePage />} />
+          <Route
+            path="/products/:id/count"
+            element={
+              <OwnerOnly>
+                <CountPage />
+              </OwnerOnly>
+            }
+          />
+          <Route
+            path="/products/:id/prices"
+            element={
+              <OwnerOnly>
+                <PricesPage />
+              </OwnerOnly>
+            }
+          />
+          <Route
+            path="/products/:id/edit"
+            element={
+              <OwnerOnly>
+                <EditProductPage />
+              </OwnerOnly>
+            }
+          />
+          <Route path="/activity" element={<ActivityPage />} />
+          <Route
+            path="/more"
+            element={
+              <OwnerOnly>
+                <MorePage />
+              </OwnerOnly>
+            }
+          />
+          <Route
+            path="/more/categories"
+            element={
+              <OwnerOnly>
+                <CategoriesPage />
+              </OwnerOnly>
+            }
+          />
+          <Route
+            path="/more/staff"
+            element={
+              <OwnerOnly>
+                <StaffPage />
+              </OwnerOnly>
+            }
+          />
+          <Route path="/me" element={<MePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
