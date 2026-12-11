@@ -72,10 +72,9 @@ export function BigButton({
       disabled={disabled || busy}
       className={cn(
         'flex h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-[17px] font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50',
-        variant === 'primary' &&
-          'bg-primary text-primary-foreground shadow-glow active:bg-primary/85',
-        variant === 'outline' && 'bg-card shadow-soft active:bg-muted',
-        variant === 'danger' && 'bg-card text-destructive shadow-soft active:bg-muted',
+        variant === 'primary' && 'bg-primary text-primary-foreground active:bg-primary/85',
+        variant === 'outline' && 'bg-card active:bg-muted',
+        variant === 'danger' && 'bg-card text-destructive active:bg-muted',
         className,
       )}
       {...props}
@@ -102,9 +101,7 @@ export function BigLink({
       to={to}
       className={cn(
         'flex h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-[17px] font-bold',
-        variant === 'primary'
-          ? 'bg-primary text-primary-foreground shadow-glow'
-          : 'bg-card shadow-soft',
+        variant === 'primary' ? 'bg-primary text-primary-foreground' : 'bg-card',
         className,
       )}
     >
@@ -178,7 +175,7 @@ export function Chip({
         'flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-medium',
         active
           ? 'border-[1.5px] border-primary bg-tint text-tint-foreground'
-          : 'border-transparent bg-card shadow-soft-sm',
+          : 'border-transparent bg-card',
       )}
     >
       {children}
@@ -215,9 +212,8 @@ export function Option({
         'flex min-h-14 min-w-16 flex-col items-center justify-center rounded-2xl border-[1.5px] px-3 py-1.5 text-[17px] font-semibold',
         selected
           ? 'border-[2.5px] border-primary bg-tint text-tint-foreground'
-          : 'border-transparent bg-card shadow-soft-sm',
-        disabled &&
-          'border-dashed border-border bg-transparent text-muted-foreground/60 shadow-none',
+          : 'border-border bg-card',
+        disabled && 'border-dashed border-border bg-transparent text-muted-foreground/60',
         className,
       )}
     >

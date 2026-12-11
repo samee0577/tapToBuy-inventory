@@ -32,7 +32,7 @@
   --primary-foreground: oklch(0.99 0 0);
   --ring: oklch(0.52 0.1 200);
 
-  /* Soft style: white cards float on a faintly tinted grey page, lifted by shadow, not outlined. */
+  /* Soft style: white cards float on a faintly tinted grey page, lifted by shadow, not outlined. Buttons stay flat. */
   --background: oklch(0.968 0.004 var(--brand-h));
   --foreground: oklch(0.17 0.012 var(--brand-h));
   --card: oklch(1 0 0);
@@ -50,7 +50,6 @@
 
   --soft-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
   --soft-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05), 0 3px 8px rgb(0 0 0 / 0.04);
-  --glow-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 35%, transparent);
 
   /* Selected and secondary-in-line controls: a brand outline over a see-through brand fill. */
   --tint: color-mix(in oklch, var(--primary) 13%, transparent);
@@ -99,7 +98,6 @@
   /* Shadows don't read on dark; lighter surfaces and a hairline do the lifting instead. */
   --soft-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.05);
   --soft-shadow-sm: inset 0 0 0 1px oklch(1 0 0 / 0.05);
-  --glow-shadow: none;
   --tint-foreground: var(--primary);
 
   --destructive: oklch(0.68 0.19 25);
@@ -143,7 +141,6 @@
 
   --shadow-soft: var(--soft-shadow);
   --shadow-soft-sm: var(--soft-shadow-sm);
-  --shadow-glow: var(--glow-shadow);
 
   --color-stock-in-stock: var(--stock-in-stock);
   --color-stock-low-stock: var(--stock-low-stock);
