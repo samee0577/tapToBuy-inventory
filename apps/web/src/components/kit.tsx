@@ -213,7 +213,7 @@ export function Option({
       onClick={onClick}
       className={cn(
         'flex min-h-14 min-w-16 flex-col items-center justify-center rounded-2xl border-[1.5px] px-3 py-1.5 text-[17px] font-semibold',
-        selected ? 'border-[2.5px] border-primary bg-muted' : 'border-border bg-background',
+        selected ? 'border-[2.5px] border-primary bg-accent' : 'border-border bg-background',
         disabled && 'border-dashed text-muted-foreground/60',
         className,
       )}
@@ -223,7 +223,7 @@ export function Option({
         <small
           className={cn(
             'text-xs font-medium text-muted-foreground',
-            hintTone === 'low' && 'text-stock-low-stock',
+            hintTone === 'low' && 'text-stock-low-text',
             hintTone === 'out' && 'text-stock-out-of-stock',
           )}
         >
@@ -365,7 +365,7 @@ export function ProductThumb({
 
 const TONE_CLASS = {
   ok: 'bg-muted',
-  low: 'bg-stock-low-stock/15 text-[color-mix(in_oklch,var(--stock-low-stock),black_25%)]',
+  low: 'bg-stock-low-stock/15 text-stock-low-text',
   out: 'bg-stock-out-of-stock/12 text-stock-out-of-stock',
 } as const;
 
@@ -560,8 +560,10 @@ export function DoneScreen({
     <Screen className="pt-14 text-center">
       <div
         className={cn(
-          'mx-auto mb-5 flex size-22 items-center justify-center rounded-full text-white',
-          tone === 'good' ? 'bg-success' : 'bg-[#3A4A7A]',
+          'mx-auto mb-5 flex size-22 items-center justify-center rounded-full',
+          tone === 'good'
+            ? 'bg-success text-success-foreground'
+            : 'bg-primary text-primary-foreground',
         )}
       >
         {icon ?? <Check className="size-11" strokeWidth={3} />}

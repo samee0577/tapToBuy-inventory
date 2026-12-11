@@ -123,7 +123,7 @@ export function HomePage() {
                         className={
                           item.stockQuantity <= 0
                             ? 'font-bold text-stock-out-of-stock'
-                            : 'font-bold text-[color-mix(in_oklch,var(--stock-low-stock),black_25%)]'
+                            : 'font-bold text-stock-low-text'
                         }
                       >
                         {item.stockQuantity <= 0 ? 'Sold out' : `${item.stockQuantity} left`}
@@ -224,7 +224,7 @@ export function MorePage() {
         to="/me"
         icon={KeyRound}
         title="My account"
-        sub={user ? `${user.name} · change password, sign out` : ''}
+        sub={user ? `${user.name} · password, theme, sign out` : ''}
       />
     </Screen>
   );

@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'flex h-16 flex-col items-center justify-center gap-1 text-[13px] font-medium text-muted-foreground',
-                    active && 'font-bold text-foreground',
+                    active && 'font-bold text-primary',
                   )}
                 >
                   <tab.icon className="size-6" strokeWidth={active ? 2.5 : 2} />

@@ -207,7 +207,7 @@ export function ProductsPage() {
                     className={
                       row.stockQuantity <= 0
                         ? 'font-bold text-stock-out-of-stock'
-                        : 'font-bold text-stock-low-stock'
+                        : 'font-bold text-stock-low-text'
                     }
                   >
                     {row.stockQuantity <= 0 ? 'Sold out' : `${row.stockQuantity} left`}

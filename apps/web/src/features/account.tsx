@@ -9,6 +9,7 @@ import {
   Card,
   ErrorText,
   FieldLabel,
+  Option,
   PageTitle,
   Screen,
   TextInput,
@@ -16,6 +17,13 @@ import {
 import { toast } from '@/components/ui/toast';
 import { errorMessage, useChangePassword } from '@/hooks/use-api';
 import { useAuth, useSignIn } from '@/hooks/use-auth';
+import { useTheme, type ThemeChoice } from '@/hooks/use-theme';
+
+const THEMES: { value: ThemeChoice; label: string }[] = [
+  { value: 'system', label: 'Auto' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
 
 /* -------------------------------------------------------------------------- */
 /* Me: both roles                                                               */
@@ -27,6 +35,7 @@ export function MePage() {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
+  const [theme, setTheme] = useTheme();
 
   function save() {
     const parsed = changePasswordSchema.safeParse({ currentPassword: current, newPassword: next });
@@ -58,6 +67,19 @@ export function MePage() {
           {user.email} · {isAdmin ? 'Owner' : 'Staff'}
         </p>
       </Card>
+
+      <h2 className="mt-6 text-lg font-bold">Appearance</h2>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {THEMES.map((option) => (
+          <Option
+            key={option.value}
+            selected={theme === option.value}
+            onClick={() => setTheme(option.value)}
+            label={option.label}
+          />
+        ))}
+      </div>
+      <p className="mt-1.5 text-sm text-muted-foreground">Auto follows your phone's setting.</p>
 
       <h2 className="mt-6 text-lg font-bold">Change password</h2>
       {user.mustChangePassword ? (

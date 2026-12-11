@@ -21,29 +21,38 @@
 :root {
   --radius: 0.625rem;
 
-  --background: oklch(0.985 0 0);
-  --foreground: oklch(0.145 0 0);
+  /*
+   * One brand colour, a deep teal: it stays clear of the green, amber and red
+   * that mean stock status. --brand-h is its hue; the neutrals carry a trace of it so
+   * greys sit with the brand instead of looking like a default template. Every
+   * other colour in the app means something (stock status, profit, errors).
+   */
+  --brand-h: 195;
+  --primary: oklch(0.52 0.1 200);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.52 0.1 200);
+
+  --background: oklch(0.985 0.002 var(--brand-h));
+  --foreground: oklch(0.17 0.012 var(--brand-h));
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.505 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: var(--foreground);
+  --secondary: oklch(0.965 0.005 var(--brand-h));
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.965 0.005 var(--brand-h));
+  --muted-foreground: oklch(0.5 0.012 var(--brand-h));
+  --accent: oklch(0.955 0.02 var(--brand-h));
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.915 0.006 var(--brand-h));
+  --input: oklch(0.915 0.006 var(--brand-h));
+
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
   --success: oklch(0.596 0.145 154.5);
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.666 0.161 58.5);
   --warning-foreground: oklch(0.145 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.505 0 0);
 
   /*
    * Stock status and profit direction are domain concepts, not decoration.
@@ -52,9 +61,41 @@
    */
   --stock-in-stock: oklch(0.545 0.135 152.5);
   --stock-low-stock: oklch(0.638 0.155 61.5);
+  /* Amber is too light for text on a light screen, so "low" text is a darker shade. */
+  --stock-low-text: oklch(0.5 0.12 61.5);
   --stock-out-of-stock: oklch(0.553 0.213 26.5);
   --profit-positive: oklch(0.545 0.135 152.5);
   --profit-negative: oklch(0.553 0.213 26.5);
+}
+
+/* Dark: lifted surfaces rather than pure black, and status colours a step lighter to stay readable. */
+.dark {
+  /* A lighter teal reads better on dark, so its text flips to near-black. */
+  --primary: oklch(0.72 0.11 190);
+  --primary-foreground: oklch(0.18 0.02 195);
+  --ring: oklch(0.72 0.11 190);
+
+  --background: oklch(0.165 0.008 var(--brand-h));
+  --foreground: oklch(0.96 0.004 var(--brand-h));
+  --card: oklch(0.205 0.01 var(--brand-h));
+  --popover: oklch(0.225 0.01 var(--brand-h));
+  --secondary: oklch(0.255 0.012 var(--brand-h));
+  --muted: oklch(0.255 0.012 var(--brand-h));
+  --muted-foreground: oklch(0.72 0.012 var(--brand-h));
+  --accent: oklch(0.28 0.035 var(--brand-h));
+  --border: oklch(0.3 0.012 var(--brand-h));
+  --input: oklch(0.34 0.012 var(--brand-h));
+
+  --destructive: oklch(0.68 0.19 25);
+  --success: oklch(0.66 0.15 154.5);
+  --warning: oklch(0.78 0.15 70);
+
+  --stock-in-stock: oklch(0.72 0.15 152.5);
+  --stock-low-stock: oklch(0.78 0.15 70);
+  --stock-low-text: oklch(0.8 0.14 70);
+  --stock-out-of-stock: oklch(0.7 0.18 25);
+  --profit-positive: oklch(0.72 0.15 152.5);
+  --profit-negative: oklch(0.7 0.18 25);
 }
 
 @theme inline {
@@ -84,6 +125,7 @@
 
   --color-stock-in-stock: var(--stock-in-stock);
   --color-stock-low-stock: var(--stock-low-stock);
+  --color-stock-low-text: var(--stock-low-text);
   --color-stock-out-of-stock: var(--stock-out-of-stock);
   --color-profit-positive: var(--profit-positive);
   --color-profit-negative: var(--profit-negative);
