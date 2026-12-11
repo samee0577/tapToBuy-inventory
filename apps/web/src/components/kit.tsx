@@ -72,10 +72,10 @@ export function BigButton({
       disabled={disabled || busy}
       className={cn(
         'flex h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-[17px] font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50',
-        variant === 'primary' && 'bg-primary text-primary-foreground active:bg-primary/85',
-        variant === 'outline' && 'border-[1.5px] border-border bg-background active:bg-muted',
-        variant === 'danger' &&
-          'border-[1.5px] border-border bg-background text-destructive active:bg-muted',
+        variant === 'primary' &&
+          'bg-primary text-primary-foreground shadow-glow active:bg-primary/85',
+        variant === 'outline' && 'bg-card shadow-soft active:bg-muted',
+        variant === 'danger' && 'bg-card text-destructive shadow-soft active:bg-muted',
         className,
       )}
       {...props}
@@ -103,8 +103,8 @@ export function BigLink({
       className={cn(
         'flex h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-[17px] font-bold',
         variant === 'primary'
-          ? 'bg-primary text-primary-foreground'
-          : 'border-[1.5px] border-border bg-background',
+          ? 'bg-primary text-primary-foreground shadow-glow'
+          : 'bg-card shadow-soft',
         className,
       )}
     >
@@ -125,7 +125,7 @@ export function SearchBox({
   autoFocus?: boolean;
 }) {
   return (
-    <label className="mb-3 flex h-13 items-center gap-2.5 rounded-2xl bg-muted px-4 focus-within:ring-2 focus-within:ring-ring/60">
+    <label className="mb-3 flex h-13 items-center gap-2.5 rounded-2xl bg-card px-4 shadow-soft-sm focus-within:ring-2 focus-within:ring-ring/60">
       <Search className="size-5 shrink-0 text-muted-foreground" />
       <input
         type="search"
@@ -177,8 +177,8 @@ export function Chip({
       className={cn(
         'flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-medium',
         active
-          ? 'border-primary bg-primary text-primary-foreground'
-          : 'border-border bg-background',
+          ? 'border-[1.5px] border-primary bg-tint text-tint-foreground'
+          : 'border-transparent bg-card shadow-soft-sm',
       )}
     >
       {children}
@@ -213,8 +213,11 @@ export function Option({
       onClick={onClick}
       className={cn(
         'flex min-h-14 min-w-16 flex-col items-center justify-center rounded-2xl border-[1.5px] px-3 py-1.5 text-[17px] font-semibold',
-        selected ? 'border-[2.5px] border-primary bg-accent' : 'border-border bg-background',
-        disabled && 'border-dashed text-muted-foreground/60',
+        selected
+          ? 'border-[2.5px] border-primary bg-tint text-tint-foreground'
+          : 'border-transparent bg-card shadow-soft-sm',
+        disabled &&
+          'border-dashed border-border bg-transparent text-muted-foreground/60 shadow-none',
         className,
       )}
     >
@@ -280,7 +283,7 @@ export function QtyStepper({
         onClick={() => onChange(value - 1)}
         className={cn(
           box,
-          'flex items-center justify-center border-[1.5px] border-border disabled:opacity-40',
+          'flex items-center justify-center border-[1.5px] border-primary bg-tint text-tint-foreground disabled:opacity-40',
         )}
       >
         <Minus className={size === 'lg' ? 'size-6' : 'size-4'} />
@@ -300,7 +303,7 @@ export function QtyStepper({
         onClick={() => onChange(value + 1)}
         className={cn(
           box,
-          'flex items-center justify-center border-[1.5px] border-border disabled:opacity-40',
+          'flex items-center justify-center border-[1.5px] border-primary bg-tint text-tint-foreground disabled:opacity-40',
         )}
       >
         <Plus className={size === 'lg' ? 'size-6' : 'size-4'} />
@@ -364,7 +367,7 @@ export function ProductThumb({
 }
 
 const TONE_CLASS = {
-  ok: 'bg-muted',
+  ok: 'bg-card shadow-soft-sm',
   low: 'bg-stock-low-stock/15 text-stock-low-text',
   out: 'bg-stock-out-of-stock/12 text-stock-out-of-stock',
 } as const;
@@ -524,7 +527,7 @@ export function NumberGrid({
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('rounded-2xl border bg-card p-4', className)}>{children}</div>;
+  return <div className={cn('rounded-[22px] bg-card p-4 shadow-soft', className)}>{children}</div>;
 }
 
 export function Stat({ label, value, tone }: { label: string; value: ReactNode; tone?: 'good' }) {

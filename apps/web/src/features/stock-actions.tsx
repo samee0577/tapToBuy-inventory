@@ -30,7 +30,7 @@ function ResultLines({
   labels: Record<string, string>;
 }) {
   return (
-    <div className="rounded-2xl border p-4">
+    <div className="rounded-[22px] bg-card p-4 shadow-soft">
       {result.variants.map((variant) => (
         <div key={variant.id} className="flex justify-between py-1.5 text-base">
           <span>{labels[variant.id]}</span>

@@ -397,7 +397,7 @@ export function NewProductPage() {
             }}
           />
           {combos.length > 0 ? (
-            <div className="mt-5 rounded-2xl border p-4">
+            <div className="mt-5 rounded-[22px] bg-card p-4 shadow-soft">
               <b>{plural(combos.length, 'combination')}</b>
               <div className="text-sm text-muted-foreground">
                 {plural(sizes.length, 'size')} × {plural(colors.length, 'colour')}, all at{' '}

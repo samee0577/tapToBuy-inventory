@@ -32,20 +32,29 @@
   --primary-foreground: oklch(0.99 0 0);
   --ring: oklch(0.52 0.1 200);
 
-  --background: oklch(0.985 0.002 var(--brand-h));
+  /* Soft style: white cards float on a faintly tinted grey page, lifted by shadow, not outlined. */
+  --background: oklch(0.968 0.004 var(--brand-h));
   --foreground: oklch(0.17 0.012 var(--brand-h));
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
-  --secondary: oklch(0.965 0.005 var(--brand-h));
+  --secondary: oklch(0.94 0.006 var(--brand-h));
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.965 0.005 var(--brand-h));
+  --muted: oklch(0.94 0.006 var(--brand-h));
   --muted-foreground: oklch(0.5 0.012 var(--brand-h));
   --accent: oklch(0.955 0.02 var(--brand-h));
   --accent-foreground: var(--foreground);
   --border: oklch(0.915 0.006 var(--brand-h));
   --input: oklch(0.915 0.006 var(--brand-h));
+
+  --soft-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+  --soft-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05), 0 3px 8px rgb(0 0 0 / 0.04);
+  --glow-shadow: 0 6px 18px color-mix(in oklch, var(--primary) 35%, transparent);
+
+  /* Selected and secondary-in-line controls: a brand outline over a see-through brand fill. */
+  --tint: color-mix(in oklch, var(--primary) 13%, transparent);
+  --tint-foreground: color-mix(in oklch, var(--primary), black 18%);
 
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
@@ -70,21 +79,28 @@
 
 /* Dark: lifted surfaces rather than pure black, and status colours a step lighter to stay readable. */
 .dark {
-  /* A lighter teal reads better on dark, so its text flips to near-black. */
-  --primary: oklch(0.72 0.11 190);
+  /* Dark uses petrol, a bluer teal, light enough that its text flips to near-black. */
+  --brand-h: 212;
+  --primary: oklch(0.7 0.09 212);
   --primary-foreground: oklch(0.18 0.02 195);
-  --ring: oklch(0.72 0.11 190);
+  --ring: oklch(0.7 0.09 212);
 
-  --background: oklch(0.165 0.008 var(--brand-h));
+  --background: oklch(0.15 0.008 var(--brand-h));
   --foreground: oklch(0.96 0.004 var(--brand-h));
-  --card: oklch(0.205 0.01 var(--brand-h));
-  --popover: oklch(0.225 0.01 var(--brand-h));
+  --card: oklch(0.215 0.012 var(--brand-h));
+  --popover: oklch(0.235 0.012 var(--brand-h));
   --secondary: oklch(0.255 0.012 var(--brand-h));
   --muted: oklch(0.255 0.012 var(--brand-h));
   --muted-foreground: oklch(0.72 0.012 var(--brand-h));
   --accent: oklch(0.28 0.035 var(--brand-h));
   --border: oklch(0.3 0.012 var(--brand-h));
   --input: oklch(0.34 0.012 var(--brand-h));
+
+  /* Shadows don't read on dark; lighter surfaces and a hairline do the lifting instead. */
+  --soft-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.05);
+  --soft-shadow-sm: inset 0 0 0 1px oklch(1 0 0 / 0.05);
+  --glow-shadow: none;
+  --tint-foreground: var(--primary);
 
   --destructive: oklch(0.68 0.19 25);
   --success: oklch(0.66 0.15 154.5);
@@ -122,6 +138,12 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-tint: var(--tint);
+  --color-tint-foreground: var(--tint-foreground);
+
+  --shadow-soft: var(--soft-shadow);
+  --shadow-soft-sm: var(--soft-shadow-sm);
+  --shadow-glow: var(--glow-shadow);
 
   --color-stock-in-stock: var(--stock-in-stock);
   --color-stock-low-stock: var(--stock-low-stock);

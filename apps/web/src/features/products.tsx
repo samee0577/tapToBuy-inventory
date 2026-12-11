@@ -256,7 +256,7 @@ function ProductCard({ product }: { product: ProductDetailDto }) {
   const prices = variants.map((variant) => Number(variant.sellingPrice));
   const price = prices.length ? money(Math.min(...prices).toFixed(2)) : '';
   return (
-    <Link to={`/products/${product.id}`} className="block rounded-2xl border bg-card p-3.5">
+    <Link to={`/products/${product.id}`} className="block rounded-[22px] bg-card p-3.5 shadow-soft">
       <div className="flex items-center gap-3">
         <ProductThumb name={product.name} imageUrl={product.imageUrl} size={44} />
         <div className="min-w-0 flex-1">

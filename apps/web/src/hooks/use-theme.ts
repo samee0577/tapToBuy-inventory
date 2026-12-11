@@ -4,7 +4,7 @@ export type ThemeChoice = 'system' | 'light' | 'dark';
 
 const KEY = 'theme';
 /** The page background as hex, for the phone's status bar. Same values as index.html. */
-const THEME_COLOR = { light: '#f9fafa', dark: '#0a0f0f' };
+const THEME_COLOR = { light: '#f1f5f5', dark: '#080c0d' };
 const media = () => window.matchMedia('(prefers-color-scheme: dark)');
 
 function readChoice(): ThemeChoice {

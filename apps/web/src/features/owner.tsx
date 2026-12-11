@@ -90,9 +90,15 @@ export function HomePage() {
             <Stat label="Returned" value={owner.financials.unitsReturned} />
           </Card>
 
-          <BigLink to="/sell" className="mt-3">
-            Record a sale
-          </BigLink>
+          {/*
+           * The owner's main action sits just above the tab bar on a phone, where the
+           * thumb rests, instead of halfway up the screen. On a laptop it stays inline.
+           */}
+          <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+max(0.5rem,env(safe-area-inset-bottom)))] z-20 bg-gradient-to-t from-background from-60% to-transparent px-4 pt-6 pb-3 lg:pointer-events-auto lg:static lg:mt-3 lg:bg-none lg:p-0">
+            <BigLink to="/sell" className="pointer-events-auto mx-auto max-w-2xl">
+              Record a sale
+            </BigLink>
+          </div>
 
           <Section
             title="Running low"
@@ -173,6 +179,8 @@ export function HomePage() {
               ))
             )}
           </Section>
+          {/* Room to scroll the last row clear of the pinned Record a sale button. */}
+          <div aria-hidden className="h-20 lg:hidden" />
         </>
       ) : null}
     </Screen>
