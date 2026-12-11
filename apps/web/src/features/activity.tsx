@@ -29,7 +29,7 @@ import { cn } from 'cn';
 
 /*
  * Activity: everything that changed stock, newest first. Items saved together (one
- * multi-item sale, one delivery, one count) share a batch id and show as one row,
+ * multi-item sale, one restock, one count) share a batch id and show as one row,
  * because that is how the person at the counter thinks of them.
  */
 
@@ -39,14 +39,14 @@ type Kind = 'all' | InventoryMovementType;
 const KINDS: Array<{ value: Kind; label: string }> = [
   { value: 'all', label: 'Everything' },
   { value: 'SALE', label: 'Sales' },
-  { value: 'STOCK_IN', label: 'Deliveries' },
+  { value: 'STOCK_IN', label: 'Restocks' },
   { value: 'RETURN', label: 'Returns' },
   { value: 'ADJUSTMENT', label: 'Counts' },
 ];
 
 const KIND_TEXT: Record<InventoryMovementType, { one: string; icon: typeof ShoppingBag }> = {
   SALE: { one: 'Sale', icon: ShoppingBag },
-  STOCK_IN: { one: 'Delivery', icon: PackagePlus },
+  STOCK_IN: { one: 'Restock', icon: PackagePlus },
   RETURN: { one: 'Customer return', icon: RotateCcw },
   ADJUSTMENT: { one: 'Stock count', icon: Scale },
 };
@@ -197,7 +197,7 @@ export function ActivityPage() {
           title="Nothing here yet"
           sub={
             when === 'today'
-              ? 'Sales and deliveries from today will show here.'
+              ? 'Sales and restocks from today will show here.'
               : 'Try a wider time range.'
           }
         />

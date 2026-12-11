@@ -9,6 +9,7 @@ import {
   Card,
   ErrorText,
   FieldLabel,
+  Option,
   PageTitle,
   Screen,
   TextInput,
@@ -16,6 +17,42 @@ import {
 import { toast } from '@/components/ui/toast';
 import { errorMessage, useChangePassword } from '@/hooks/use-api';
 import { useAuth, useSignIn } from '@/hooks/use-auth';
+import { useTheme, type ThemeChoice } from '@/hooks/use-theme';
+
+const THEMES: { value: ThemeChoice; label: string }[] = [
+  { value: 'system', label: 'Auto' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
+/** Auto, Light or Dark. On Me for staff, and its own page under More for the owner. */
+function ThemePicker() {
+  const [theme, setTheme] = useTheme();
+  return (
+    <>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {THEMES.map((option) => (
+          <Option
+            key={option.value}
+            selected={theme === option.value}
+            onClick={() => setTheme(option.value)}
+            label={option.label}
+          />
+        ))}
+      </div>
+      <p className="mt-1.5 text-sm text-muted-foreground">Auto follows your phone's setting.</p>
+    </>
+  );
+}
+
+export function AppearancePage() {
+  return (
+    <Screen>
+      <PageTitle title="Appearance" back={{ to: '/more', label: 'More' }} />
+      <ThemePicker />
+    </Screen>
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /* Me: both roles                                                               */
@@ -58,6 +95,14 @@ export function MePage() {
           {user.email} · {isAdmin ? 'Owner' : 'Staff'}
         </p>
       </Card>
+
+      {/* The owner finds this under More; staff have no More tab, so it lives here. */}
+      {isAdmin ? null : (
+        <>
+          <h2 className="mt-6 text-lg font-bold">Appearance</h2>
+          <ThemePicker />
+        </>
+      )}
 
       <h2 className="mt-6 text-lg font-bold">Change password</h2>
       {user.mustChangePassword ? (

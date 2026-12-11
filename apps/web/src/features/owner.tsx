@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight, FolderOpen, KeyRound, Plus, Users } from 'lucide-react';
+import { ChevronRight, FolderOpen, KeyRound, Plus, SunMoon, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import {
@@ -90,9 +90,15 @@ export function HomePage() {
             <Stat label="Returned" value={owner.financials.unitsReturned} />
           </Card>
 
-          <BigLink to="/sell" className="mt-3">
-            Record a sale
-          </BigLink>
+          {/*
+           * The owner's main action sits just above the tab bar on a phone, where the
+           * thumb rests, instead of halfway up the screen. On a laptop it stays inline.
+           */}
+          <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+max(0.5rem,env(safe-area-inset-bottom)))] z-20 bg-gradient-to-t from-background from-60% to-transparent px-4 pt-6 pb-3 lg:pointer-events-auto lg:static lg:mt-3 lg:bg-none lg:p-0">
+            <BigLink to="/sell" className="pointer-events-auto mx-auto max-w-2xl">
+              Record a sale
+            </BigLink>
+          </div>
 
           <Section
             title="Running low"
@@ -123,7 +129,7 @@ export function HomePage() {
                         className={
                           item.stockQuantity <= 0
                             ? 'font-bold text-stock-out-of-stock'
-                            : 'font-bold text-[color-mix(in_oklch,var(--stock-low-stock),black_25%)]'
+                            : 'font-bold text-stock-low-text'
                         }
                       >
                         {item.stockQuantity <= 0 ? 'Sold out' : `${item.stockQuantity} left`}
@@ -173,6 +179,8 @@ export function HomePage() {
               ))
             )}
           </Section>
+          {/* Room to scroll the last row clear of the pinned Record a sale button. */}
+          <div aria-hidden className="h-20 lg:hidden" />
         </>
       ) : null}
     </Screen>
@@ -219,6 +227,12 @@ export function MorePage() {
         icon={Users}
         title="Staff"
         sub="Who can sign in, and reset passwords"
+      />
+      <MoreLink
+        to="/more/appearance"
+        icon={SunMoon}
+        title="Appearance"
+        sub="Light, dark, or follow your phone"
       />
       <MoreLink
         to="/me"
@@ -483,7 +497,7 @@ function PersonSheet({
               disabled={isMe || update.isPending}
               onClick={() => change({ role: 'STAFF' })}
               label="Staff"
-              hint="Sell and receive"
+              hint="Sell and restock"
             />
             <Option
               className="flex-1"
@@ -589,7 +603,7 @@ function AddStaffSheet({ onClose }: { onClose: () => void }) {
               selected={role === 'STAFF'}
               onClick={() => setRole('STAFF')}
               label="Staff"
-              hint="Sell and receive"
+              hint="Sell and restock"
             />
             <Option
               className="flex-1"

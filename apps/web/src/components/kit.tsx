@@ -73,9 +73,8 @@ export function BigButton({
       className={cn(
         'flex h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-[17px] font-bold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50',
         variant === 'primary' && 'bg-primary text-primary-foreground active:bg-primary/85',
-        variant === 'outline' && 'border-[1.5px] border-border bg-background active:bg-muted',
-        variant === 'danger' &&
-          'border-[1.5px] border-border bg-background text-destructive active:bg-muted',
+        variant === 'outline' && 'bg-card active:bg-muted',
+        variant === 'danger' && 'bg-card text-destructive active:bg-muted',
         className,
       )}
       {...props}
@@ -102,9 +101,7 @@ export function BigLink({
       to={to}
       className={cn(
         'flex h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-[17px] font-bold',
-        variant === 'primary'
-          ? 'bg-primary text-primary-foreground'
-          : 'border-[1.5px] border-border bg-background',
+        variant === 'primary' ? 'bg-primary text-primary-foreground' : 'bg-card',
         className,
       )}
     >
@@ -125,7 +122,7 @@ export function SearchBox({
   autoFocus?: boolean;
 }) {
   return (
-    <label className="mb-3 flex h-13 items-center gap-2.5 rounded-2xl bg-muted px-4 focus-within:ring-2 focus-within:ring-ring/60">
+    <label className="mb-3 flex h-13 items-center gap-2.5 rounded-2xl bg-card px-4 shadow-soft-sm focus-within:ring-2 focus-within:ring-ring/60">
       <Search className="size-5 shrink-0 text-muted-foreground" />
       <input
         type="search"
@@ -177,8 +174,8 @@ export function Chip({
       className={cn(
         'flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[15px] font-medium',
         active
-          ? 'border-primary bg-primary text-primary-foreground'
-          : 'border-border bg-background',
+          ? 'border-[1.5px] border-primary bg-tint text-tint-foreground'
+          : 'border-transparent bg-card',
       )}
     >
       {children}
@@ -213,8 +210,10 @@ export function Option({
       onClick={onClick}
       className={cn(
         'flex min-h-14 min-w-16 flex-col items-center justify-center rounded-2xl border-[1.5px] px-3 py-1.5 text-[17px] font-semibold',
-        selected ? 'border-[2.5px] border-primary bg-muted' : 'border-border bg-background',
-        disabled && 'border-dashed text-muted-foreground/60',
+        selected
+          ? 'border-[2.5px] border-primary bg-tint text-tint-foreground'
+          : 'border-border bg-card',
+        disabled && 'border-dashed border-border bg-transparent text-muted-foreground/60',
         className,
       )}
     >
@@ -223,7 +222,7 @@ export function Option({
         <small
           className={cn(
             'text-xs font-medium text-muted-foreground',
-            hintTone === 'low' && 'text-stock-low-stock',
+            hintTone === 'low' && 'text-stock-low-text',
             hintTone === 'out' && 'text-stock-out-of-stock',
           )}
         >
@@ -280,7 +279,7 @@ export function QtyStepper({
         onClick={() => onChange(value - 1)}
         className={cn(
           box,
-          'flex items-center justify-center border-[1.5px] border-border disabled:opacity-40',
+          'flex items-center justify-center border-[1.5px] border-primary bg-tint text-tint-foreground disabled:opacity-40',
         )}
       >
         <Minus className={size === 'lg' ? 'size-6' : 'size-4'} />
@@ -300,7 +299,7 @@ export function QtyStepper({
         onClick={() => onChange(value + 1)}
         className={cn(
           box,
-          'flex items-center justify-center border-[1.5px] border-border disabled:opacity-40',
+          'flex items-center justify-center border-[1.5px] border-primary bg-tint text-tint-foreground disabled:opacity-40',
         )}
       >
         <Plus className={size === 'lg' ? 'size-6' : 'size-4'} />
@@ -364,8 +363,8 @@ export function ProductThumb({
 }
 
 const TONE_CLASS = {
-  ok: 'bg-muted',
-  low: 'bg-stock-low-stock/15 text-[color-mix(in_oklch,var(--stock-low-stock),black_25%)]',
+  ok: 'bg-card shadow-soft-sm',
+  low: 'bg-stock-low-stock/15 text-stock-low-text',
   out: 'bg-stock-out-of-stock/12 text-stock-out-of-stock',
 } as const;
 
@@ -524,7 +523,7 @@ export function NumberGrid({
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('rounded-2xl border bg-card p-4', className)}>{children}</div>;
+  return <div className={cn('rounded-[22px] bg-card p-4 shadow-soft', className)}>{children}</div>;
 }
 
 export function Stat({ label, value, tone }: { label: string; value: ReactNode; tone?: 'good' }) {
@@ -560,8 +559,10 @@ export function DoneScreen({
     <Screen className="pt-14 text-center">
       <div
         className={cn(
-          'mx-auto mb-5 flex size-22 items-center justify-center rounded-full text-white',
-          tone === 'good' ? 'bg-success' : 'bg-[#3A4A7A]',
+          'mx-auto mb-5 flex size-22 items-center justify-center rounded-full',
+          tone === 'good'
+            ? 'bg-success text-success-foreground'
+            : 'bg-primary text-primary-foreground',
         )}
       >
         {icon ?? <Check className="size-11" strokeWidth={3} />}

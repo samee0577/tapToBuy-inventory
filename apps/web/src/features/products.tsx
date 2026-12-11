@@ -207,7 +207,7 @@ export function ProductsPage() {
                     className={
                       row.stockQuantity <= 0
                         ? 'font-bold text-stock-out-of-stock'
-                        : 'font-bold text-stock-low-stock'
+                        : 'font-bold text-stock-low-text'
                     }
                   >
                     {row.stockQuantity <= 0 ? 'Sold out' : `${row.stockQuantity} left`}
@@ -256,7 +256,7 @@ function ProductCard({ product }: { product: ProductDetailDto }) {
   const prices = variants.map((variant) => Number(variant.sellingPrice));
   const price = prices.length ? money(Math.min(...prices).toFixed(2)) : '';
   return (
-    <Link to={`/products/${product.id}`} className="block rounded-2xl border bg-card p-3.5">
+    <Link to={`/products/${product.id}`} className="block rounded-[22px] bg-card p-3.5 shadow-soft">
       <div className="flex items-center gap-3">
         <ProductThumb name={product.name} imageUrl={product.imageUrl} size={44} />
         <div className="min-w-0 flex-1">
@@ -391,7 +391,7 @@ export function ProductPage() {
             className="flex-1"
             onClick={() => navigate(`/products/${data.id}/receive`)}
           >
-            Receive
+            Restock
           </BigButton>
           <BigButton variant="outline" className="flex-1" onClick={() => setMore(true)}>
             More
@@ -431,7 +431,7 @@ export function ProductPage() {
           <MoreItem
             icon={History}
             title="History"
-            sub="Every sale and delivery of this item"
+            sub="Every sale and restock of this item"
             onClick={() => navigate(`/activity?product=${data.id}`)}
           />
           {isAdmin ? (

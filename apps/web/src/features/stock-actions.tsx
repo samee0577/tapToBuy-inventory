@@ -30,7 +30,7 @@ function ResultLines({
   labels: Record<string, string>;
 }) {
   return (
-    <div className="rounded-2xl border p-4">
+    <div className="rounded-[22px] bg-card p-4 shadow-soft">
       {result.variants.map((variant) => (
         <div key={variant.id} className="flex justify-between py-1.5 text-base">
           <span>{labels[variant.id]}</span>
@@ -69,7 +69,7 @@ export function ReceivePage() {
   if (done) {
     return (
       <DoneScreen
-        title="Stock received"
+        title="Restocked"
         sub={`${plural(
           done.result.movements.reduce((sum, movement) => sum + movement.quantity, 0),
           'item',
@@ -84,7 +84,7 @@ export function ReceivePage() {
   return (
     <Screen>
       <PageTitle
-        title="Receive stock"
+        title="Restock"
         back={{ to: `/products/${data.id}`, label: data.name }}
         sub="Type how many arrived in each box. Leave the others empty."
       />
@@ -122,7 +122,7 @@ export function ReceivePage() {
           );
         }}
       >
-        {total > 0 ? `Save · ${plural(total, 'item')} received` : 'Enter how many arrived'}
+        {total > 0 ? `Restock · ${plural(total, 'item')}` : 'Enter how many arrived'}
       </BigButton>
     </Screen>
   );

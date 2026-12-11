@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 bg-card/95 shadow-[0_-6px_20px_rgb(0_0_0/0.06)] backdrop-blur lg:hidden dark:border-t dark:shadow-none"
       >
         <ul className="pb-safe mx-auto flex max-w-2xl">
           {tabs.map((tab) => {
@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'flex h-16 flex-col items-center justify-center gap-1 text-[13px] font-medium text-muted-foreground',
-                    active && 'font-bold text-foreground',
+                    active && 'font-bold text-primary',
                   )}
                 >
                   <tab.icon className="size-6" strokeWidth={active ? 2.5 : 2} />

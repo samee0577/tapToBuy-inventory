@@ -6,7 +6,25 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#f1f5f5" />
+    <script>
+      // Applies the saved theme before the first paint, so dark mode never flashes white.
+      // Kept in step with src/hooks/use-theme.ts.
+      (function () {
+        var query = window.matchMedia('(prefers-color-scheme: dark)');
+        function apply() {
+          var saved = localStorage.getItem('theme');
+          var dark = saved === 'dark' || (saved !== 'light' && query.matches);
+          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute('content', dark ? '#080c0d' : '#f1f5f5');
+        }
+        apply();
+        query.addEventListener('change', apply);
+      })();
+    </script>
     <meta
       name="description"
       content="Internal inventory management for the shop floor."
