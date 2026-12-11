@@ -12,7 +12,7 @@ import { serializeVariant, VARIANT_SELECT } from './variant.js';
 /**
  * Everything the product list needs in one query. `variants` is included rather
  * than fetched separately because the list screen renders a card per product with
- * its variants (§19), and a second round trip per card is what makes an
+ * its variants, and a second round trip per card is what makes an
  * inventory screen feel slow on a phone.
  */
 export const PRODUCT_LIST_SELECT = {
@@ -33,12 +33,10 @@ export const PRODUCT_LIST_SELECT = {
 } as const;
 
 export type ProductListRow = Prisma.ProductGetPayload<{ select: typeof PRODUCT_LIST_SELECT }>;
-export type ProductDetailRow = ProductListRow;
 
 /**
  * A product's stock status is derived from the total across its active variants.
- * Low-stock attention is a variant-level concern (§18 lists low-stock *variants*
- * and *items*), so aggregating here keeps the card honest without letting one
+ * Low-stock attention is a variant-level concern, so aggregating here keeps the card honest without letting one
  * nearly-empty variant mark a well-stocked product as low.
  */
 export interface SerializedProduct {
@@ -105,7 +103,7 @@ export interface PriceHistoryRow {
 }
 
 /**
- * Price history is an ADMIN-only endpoint (§7, §27), so this serialiser has no
+ * Price history is an ADMIN-only endpoint, so this serialiser has no
  * role parameter: it is unreachable for Staff by construction, guarded at the
  * router.
  *

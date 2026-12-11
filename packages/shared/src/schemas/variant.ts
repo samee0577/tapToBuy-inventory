@@ -5,7 +5,7 @@ import { priceSchema } from './money.js';
 
 /**
  * Sizes and colours are free text, but canonicalised on write so that "black",
- * "BLACK" and " Black " cannot fragment the filter dropdowns (§ C6). No lookup
+ * "BLACK" and " Black " cannot fragment the filter dropdowns. No lookup
  * tables: distinct values are derived from the variants table itself.
  */
 export const sizeSchema = z

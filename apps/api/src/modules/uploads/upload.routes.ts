@@ -5,7 +5,7 @@ import * as controller from './upload.controller.js';
 
 export const uploadRouter: Router = Router();
 
-// Both Admin and Staff can add a product photo (§7).
+// Both Admin and Staff can add a product photo.
 uploadRouter.use(requireAuth);
 
 uploadRouter.post('/presign', controller.presign);

@@ -36,7 +36,6 @@ export interface FilterDrawerOption {
 export interface FilterBarProps {
   searchPlaceholder?: string;
   categories?: FilterDrawerOption[];
-  showCategory?: boolean;
   showSizes?: boolean;
   showColors?: boolean;
   showStockStatus?: boolean;
@@ -141,7 +140,6 @@ export function FilterBar(props: FilterBarProps) {
 
 function FilterDrawer({
   categories = [],
-  showCategory = true,
   showSizes = true,
   showColors = true,
   showStockStatus = true,
@@ -237,7 +235,7 @@ function FilterDrawer({
             </Select>
           </div>
 
-          {showCategory && categories.length > 0 ? (
+          {categories.length > 0 ? (
             <div className="space-y-2">
               <Label htmlFor="filter-category">Category</Label>
               <Select

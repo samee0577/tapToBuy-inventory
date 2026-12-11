@@ -13,7 +13,7 @@ export const productNameSchema = z
 /**
  * Uppercased on write so uniqueness can be enforced by a plain unique index.
  * Prisma cannot express a case-insensitive expression index declaratively, and a
- * hand-written raw index is not worth the drift risk (§ C8).
+ * hand-written raw index is not worth the drift risk.
  */
 export const productCodeSchema = z
   .string()
@@ -80,9 +80,9 @@ export const updateProductSchema = z
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 
 /**
- * The product list renders grouped variant cards (§19), so it can only sort by
+ * The product list renders grouped variant cards, so it can only sort by
  * columns that live on Product itself. Sorting by stock quantity or price is a
- * variant-level concern and lives on GET /api/inventory (§21, § C-note).
+ * variant-level concern and lives on GET /api/inventory.
  */
 export const productSortSchema = z.enum(['name', 'productCode', 'createdAt', 'updatedAt']);
 
@@ -100,5 +100,3 @@ export const listProductsQuerySchema = paginationSchema.extend({
 });
 
 export type ListProductsQuery = z.infer<typeof listProductsQuerySchema>;
-
-export const stockStatusSchema = z.nativeEnum(StockStatus);

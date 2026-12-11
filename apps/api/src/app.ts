@@ -16,7 +16,7 @@ import { apiRouter } from './routes/index.js';
 /**
  * Same-origin in production: one Vercel project serves both the SPA and /api,
  * so the browser sends no Origin header and CORS never applies. The allow-list
- * exists for local dev and for the two-domain fallback discussed in Phase 9.
+ * exists for local dev and for a two-domain deployment.
  */
 const corsOptions: CorsOptions = {
   origin(origin, callback) {

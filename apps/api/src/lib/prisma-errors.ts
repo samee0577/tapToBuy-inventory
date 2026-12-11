@@ -10,10 +10,6 @@ export function isPrismaKnownError(error: unknown): error is Prisma.PrismaClient
   return error instanceof Prisma.PrismaClientKnownRequestError;
 }
 
-export function isUniqueConstraintError(error: unknown): boolean {
-  return isPrismaKnownError(error) && error.code === 'P2002';
-}
-
 /** The column or index names reported by Postgres for a unique violation. */
 export function uniqueConstraintTargets(error: unknown): string[] {
   if (!isPrismaKnownError(error) || error.code !== 'P2002') return [];
@@ -45,8 +41,4 @@ export function isUniqueViolationOn(error: unknown, fields: readonly string[]): 
 
 export function isNotFoundError(error: unknown): boolean {
   return isPrismaKnownError(error) && error.code === 'P2025';
-}
-
-export function isForeignKeyConstraintError(error: unknown): boolean {
-  return isPrismaKnownError(error) && error.code === 'P2003';
 }

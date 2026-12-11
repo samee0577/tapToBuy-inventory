@@ -29,14 +29,6 @@ export function normalizeMoney(value: MoneyInput): string {
   return `${whole}.${fraction.padEnd(MONEY_SCALE, '0')}`;
 }
 
-export function assertMoney(value: MoneyInput): string {
-  const normalized = normalizeMoney(value);
-  if (!isMoneyString(normalized)) {
-    throw new RangeError(`Invalid money value: ${String(value)}`);
-  }
-  return normalized;
-}
-
 /**
  * Converts a money string to integer minor units (paise). All money arithmetic
  * in this codebase runs on integers, so no rounding error can accumulate.

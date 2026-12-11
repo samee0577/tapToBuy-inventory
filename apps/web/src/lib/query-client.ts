@@ -52,7 +52,6 @@ export const queryClient: QueryClient = new QueryClient({
 });
 
 export const queryKeys = {
-  health: ['health'] as const,
   session: ['auth', 'me'] as const,
   dashboard: (range: string) => ['dashboard', range] as const,
   categories: (params: unknown) => ['categories', params] as const,

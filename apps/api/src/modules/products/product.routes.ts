@@ -21,5 +21,5 @@ productRouter.get('/', controller.list);
 productRouter.get('/:id', controller.detail);
 productRouter.patch('/:id', controller.update);
 
-// No DELETE (§46 invariant 13). Deactivate with { "isActive": false }; the product
+// No DELETE. Deactivate with { "isActive": false }; the product
 // stops appearing in lists but its variants, stock and history stay intact.

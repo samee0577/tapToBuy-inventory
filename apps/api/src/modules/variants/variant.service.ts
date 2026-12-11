@@ -197,7 +197,7 @@ export async function updateVariant(
 
 /**
  * Price history for one variant. Reachable only through an Admin-guarded route,
- * so this serialises prices without a role check (§7, §27).
+ * so this serialises prices without a role check.
  */
 export async function getPriceHistory(productId: string, variantId: string) {
   const variant = await prisma.productVariant.findUnique({

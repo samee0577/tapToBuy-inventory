@@ -46,7 +46,7 @@
   --ring: oklch(0.505 0 0);
 
   /*
-   * Stock status (§17) and profit direction are domain concepts, not decoration.
+   * Stock status and profit direction are domain concepts, not decoration.
    * They are tokens so a screen never hard-codes a colour, and so the same
    * green/amber/red always means in-stock/low/out anywhere in the app.
    */

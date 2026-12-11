@@ -172,7 +172,7 @@ async function lowStockItems(): Promise<LowStockItemDto[]> {
  * units (paise) as integers: summing a few hundred decimal currency values must not
  * pick up float error on the way to a figure that gets read as profit.
  */
-async function stockValue(): Promise<{ costMinor: number; retailMinor: number }> {
+export async function stockValue(): Promise<{ costMinor: number; retailMinor: number }> {
   const rows = await prisma.productVariant.findMany({
     where: { isActive: true },
     select: { stockQuantity: true, buyingPrice: true, sellingPrice: true },

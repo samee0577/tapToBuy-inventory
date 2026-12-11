@@ -18,24 +18,6 @@ export function money(value: string | null | undefined): string {
   return formatMoney(value, CURRENCY, LOCALE);
 }
 
-/**
- * A signed rupee amount, used for profit.
- *
- * The sign is carried by the number itself rather than a separate arrow, so a
- * column of mixed profits still lines up and the negative is unambiguous when read
- * aloud or copied into a spreadsheet.
- */
-export function signedMoney(value: string | null | undefined): string {
-  if (value === null || value === undefined) return '—';
-  return formatMoney(value, CURRENCY, LOCALE);
-}
-
-/** True when a money string represents a loss, for colouring the figure. */
-export function isNegativeMoney(value: string | null | undefined): boolean {
-  if (value === null || value === undefined) return false;
-  return value.startsWith('-');
-}
-
 /** A unit count, grouped for the locale. */
 export function quantity(value: number | null | undefined): string {
   if (value === null || value === undefined) return '—';

@@ -30,18 +30,6 @@ export const updateUserSchema = z
 
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 
-/**
- * An Admin resetting someone's password does not choose the new value: the server
- * generates a strong one and returns it exactly once, so a weak or reused
- * password can never be assigned by accident.
- */
-export const resetPasswordResponseSchema = z.object({
-  temporaryPassword: z.string().min(1),
-  mustChangePassword: z.literal(true),
-});
-
-export type ResetPasswordResponse = z.infer<typeof resetPasswordResponseSchema>;
-
 export const listUsersQuerySchema = paginationSchema.extend({
   search: searchTermSchema,
   role: roleSchema.optional(),

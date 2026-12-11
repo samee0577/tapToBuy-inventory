@@ -23,15 +23,11 @@ export class ApiError extends Error {
   get isAuthError(): boolean {
     return this.status === 401;
   }
-
-  get isForbidden(): boolean {
-    return this.status === 403;
-  }
 }
 
 export type QueryValue = string | number | boolean | undefined | null;
 
-export function buildQuery(params: Record<string, QueryValue> = {}): string {
+function buildQuery(params: Record<string, QueryValue> = {}): string {
   const search = new URLSearchParams();
 
   for (const [key, value] of Object.entries(params)) {
@@ -43,11 +39,10 @@ export function buildQuery(params: Record<string, QueryValue> = {}): string {
   return query.length > 0 ? `?${query}` : '';
 }
 
-export interface RequestOptions {
+interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
   query?: Record<string, QueryValue>;
-  signal?: AbortSignal;
 }
 
 function isApiErrorBody(value: unknown): value is ApiErrorBody {
@@ -63,7 +58,7 @@ function isApiErrorBody(value: unknown): value is ApiErrorBody {
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, query, signal } = options;
+  const { method = 'GET', body, query } = options;
   const url = `${API_BASE}${path}${buildQuery(query)}`;
 
   let response: Response;
@@ -78,10 +73,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      ...(signal === undefined ? {} : { signal }),
     });
-  } catch (cause) {
-    if (cause instanceof DOMException && cause.name === 'AbortError') throw cause;
+  } catch {
     throw new ApiError('NETWORK_ERROR', 'Could not reach the server. Check your connection.', 0);
   }
 

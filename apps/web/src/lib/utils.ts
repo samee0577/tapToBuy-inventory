@@ -1,6 +1,6 @@
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
-
-export function cn(...inputs: ClassValue[]): string {
-  return twMerge(clsx(inputs));
-}
+/**
+ * Re-exported so app code and the shadcn components (which import `cn` directly)
+ * share one class-merging implementation, and so `components.json`'s `utils`
+ * alias keeps working for newly added components.
+ */
+export { cn } from 'cn';
