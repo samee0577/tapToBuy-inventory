@@ -105,9 +105,10 @@
   --warning: oklch(0.78 0.15 70);
 
   --stock-in-stock: oklch(0.72 0.15 152.5);
-  --stock-low-stock: oklch(0.78 0.15 70);
-  --stock-low-text: oklch(0.8 0.14 70);
-  --stock-out-of-stock: oklch(0.7 0.18 25);
+  /* Softer than full-strength amber and red, which glare on a dark screen. */
+  --stock-low-stock: oklch(0.72 0.09 68);
+  --stock-low-text: oklch(0.77 0.09 68);
+  --stock-out-of-stock: oklch(0.66 0.12 25);
   --profit-positive: oklch(0.72 0.15 152.5);
   --profit-negative: oklch(0.7 0.18 25);
 }
